@@ -1,0 +1,11 @@
+# Recovery: tow trucks. It owns no incident type, so it never bids; it answers a caller on another department's crash or vehicle fire
+# who asks for a tow (rule REC-001), so the wreck leaves the road.
+code: RECOVERY
+name: Recovery
+version: "1"
+description: Tow trucks. Sends the nearest one when a caller on a crash or a vehicle fire asks for it.
+subscribes: ["emergency_call:medical", "emergency_call:fire"]
+incident_types: []
+actuators: ["dispatch_unit:tow"]
+needs: [dispatch_unit]
+reflex_rules: recovery.yaml

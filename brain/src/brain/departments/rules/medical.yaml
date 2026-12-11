@@ -1,0 +1,30 @@
+# Medical reflexes. `condition` rules run once per open accident incident.
+rules:
+  - id: FIR-002
+    name: accident.respond
+    scope: condition
+    description: An accident is reported. Send the nearest ambulance to the zone.
+    when:
+      incident.type: accident
+    do:
+      - action: dispatch_unit
+        params:
+          unit_type: ambulance
+          zone_id: $incident.zone_id
+          incident_id: $incident.incident_id
+          mode: respond
+
+  - id: FIR-003
+    name: fire.ambulance.asked
+    scope: condition
+    description: A caller on a fire asks for an ambulance (medical standby). Send the nearest ambulance to the zone.
+    when:
+      incident.type: fire
+      calls.ambulance: true
+    do:
+      - action: dispatch_unit
+        params:
+          unit_type: ambulance
+          zone_id: $incident.zone_id
+          incident_id: $incident.incident_id
+          mode: respond

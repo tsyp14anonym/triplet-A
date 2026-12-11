@@ -1,0 +1,4 @@
+adjacency:
+  zone-07: [zone-08, zone-03]
+  zone-08: [zone-07]
+  zone-03: [zone-07]

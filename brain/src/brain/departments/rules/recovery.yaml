@@ -1,0 +1,15 @@
+# Recovery reflexes. `condition` rules run once per open incident.
+rules:
+  - id: REC-001
+    name: road.tow.asked
+    scope: condition
+    description: A caller on a crash or a vehicle fire asks for a tow truck. Send the nearest one to clear the road.
+    when:
+      calls.tow: true
+    do:
+      - action: dispatch_unit
+        params:
+          unit_type: tow
+          zone_id: $incident.zone_id
+          incident_id: $incident.incident_id
+          mode: respond

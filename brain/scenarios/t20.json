@@ -1,0 +1,91 @@
+{
+  "id": "t20",
+  "name": "A flood that needs a valve and a unit",
+  "claim": "Proves: a flood gets units at once, and its valve only when a person says so.",
+  "layers": [
+    "Twin",
+    "Guardian",
+    "City Brain"
+  ],
+  "description": "Two gauges in one zone pass the flood level and a caller reports water in the street. The Guardian trusts all three.",
+  "expected_brain": "Opens one flood incident, warns the zone, sends a fire unit and a police unit, and asks a person before it closes the valve. On the screen, Approve closes the valve and Deny leaves it open.",
+  "how_to_verify": "Visible on the timeline screen; log logs/t20-*.jsonl; `uv run brain scenario t20`.",
+  "topology": "topology/small-city.json",
+  "guardian": {
+    "default": "trusted",
+    "overrides": {}
+  },
+  "policy": {
+    "tactics": {
+      "flood_units": "on"
+    }
+  },
+  "partners": {
+    "approval": {
+      "mode": "human"
+    }
+  },
+  "events": [
+    {
+      "at_ms": 0,
+      "sensor_id": "wl-01-01",
+      "type": "water_level",
+      "zone_id": "zone-01",
+      "value": {
+        "level_m": 1.3
+      }
+    },
+    {
+      "at_ms": 500,
+      "sensor_id": "wl-01-02",
+      "type": "water_level",
+      "zone_id": "zone-01",
+      "value": {
+        "level_m": 1.4
+      }
+    },
+    {
+      "at_ms": 900,
+      "sensor_id": "call-feed-01",
+      "type": "emergency_call",
+      "zone_id": "zone-01",
+      "value": {
+        "call_id": "c3",
+        "category": "flood",
+        "caller_confidence": 0.9
+      }
+    },
+    {
+      "after_unit_state": "returning",
+      "after_ms": 1000,
+      "sensor_id": "unit-feed-police",
+      "type": "unit_status",
+      "zone_id": "zone-01",
+      "value": {
+        "unit_id": "unit-p-02",
+        "incident_id": "inc-0001",
+        "state": "returning"
+      },
+      "unattended_only": true
+    }
+  ],
+  "expect": {
+    "dispatched": [
+      {
+        "unit_type": "fire",
+        "zone_id": "zone-01"
+      },
+      {
+        "unit_type": "police",
+        "zone_id": "zone-01"
+      }
+    ],
+    "events_in_order": [
+      [
+        "brain.incident.opened",
+        "brain.approval.requested"
+      ]
+    ]
+  },
+  "short": "Flood valve"
+}

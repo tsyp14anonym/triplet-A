@@ -1,0 +1,6 @@
+[
+  {"name": "guardian", "listen": "0.0.0.0:18766", "upstream": "guardian:8766", "enabled": true},
+  {"name": "twin", "listen": "0.0.0.0:18765", "upstream": "twin:8765", "enabled": true},
+  {"name": "neo4j", "listen": "0.0.0.0:17687", "upstream": "neo4j:7687", "enabled": true},
+  {"name": "qdrant", "listen": "0.0.0.0:16333", "upstream": "qdrant:6333", "enabled": true}
+]

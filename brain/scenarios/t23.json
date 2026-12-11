@@ -1,0 +1,58 @@
+{
+  "id": "t23",
+  "name": "A grid overload",
+  "claim": "Proves: power is cut only after a solver has chosen what, and a person has agreed.",
+  "layers": [
+    "Twin",
+    "Guardian",
+    "City Brain"
+  ],
+  "description": "Two meters in one zone reach 99% of capacity. The Guardian trusts both.",
+  "expected_brain": "Opens an overload incident, works out which zone to disconnect, and asks a person before it does. On the screen, Approve cuts the grid there and Deny keeps it on.",
+  "how_to_verify": "Visible on the timeline screen; log logs/t23-*.jsonl; `uv run brain scenario t23`.",
+  "topology": "topology/small-city.json",
+  "guardian": {
+    "default": "trusted",
+    "overrides": {}
+  },
+  "partners": {
+    "approval": {
+      "mode": "human"
+    }
+  },
+  "events": [
+    {
+      "at_ms": 0,
+      "sensor_id": "pwr-04-01",
+      "type": "power_load",
+      "zone_id": "zone-04",
+      "value": {
+        "load_kw": 990.0,
+        "capacity_kw": 1000.0,
+        "voltage_v": 228.0
+      }
+    },
+    {
+      "at_ms": 500,
+      "sensor_id": "pwr-04-02",
+      "type": "power_load",
+      "zone_id": "zone-04",
+      "value": {
+        "load_kw": 990.0,
+        "capacity_kw": 1000.0,
+        "voltage_v": 228.0
+      }
+    }
+  ],
+  "expect": {
+    "dispatched": [],
+    "events_in_order": [
+      [
+        "brain.incident.opened",
+        "brain.shed.planned",
+        "brain.approval.requested"
+      ]
+    ]
+  },
+  "short": "Overload"
+}

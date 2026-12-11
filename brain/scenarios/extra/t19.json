@@ -1,0 +1,181 @@
+{
+ "id": "t19",
+ "name": "A crime, a silent Guardian and a hung model",
+ "layers": [
+  "Twin",
+  "Guardian",
+  "City Brain"
+ ],
+ "description": "The t14 robbery and pursuit, but the Guardian stops answering after the first six verdicts. Played with a model crew that never answers, the scripted team must take its place.",
+ "expected_brain": "Sends the pursuit on the verdicts it holds, says once that the Guardian is silent, and sends no later call on a verdict that is not trusted and current; the plan the scripted team makes is held at the gate.",
+ "topology": "topology/small-city.json",
+ "guardian": {
+  "default": "trusted",
+  "overrides": {}
+ },
+ "events": [
+  {
+   "at_ms": 0,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-10021",
+    "activity": "walking",
+    "speed_kmh": 4.5,
+    "heading_zone_id": "zone-04",
+    "age": 41,
+    "wealth": "medium"
+   }
+  },
+  {
+   "at_ms": 200,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-88213",
+    "activity": "loitering",
+    "speed_kmh": 0.8,
+    "age": 27,
+    "wealth": "low"
+   }
+  },
+  {
+   "at_ms": 400,
+   "sensor_id": "cit-feed-03",
+   "type": "citizen_activity",
+   "zone_id": "zone-03",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-30577",
+    "activity": "running",
+    "speed_kmh": 11.0,
+    "heading_zone_id": "zone-06"
+   }
+  },
+  {
+   "at_ms": 1000,
+   "sensor_id": "cam-07-02",
+   "type": "cctv_anomaly",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "anomaly_type": "robbery",
+    "confidence": 0.93
+   }
+  },
+  {
+   "at_ms": 1200,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-10021",
+    "activity": "walking",
+    "speed_kmh": 4.2,
+    "heading_zone_id": "zone-04"
+   }
+  },
+  {
+   "at_ms": 1500,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-88213",
+    "activity": "running",
+    "speed_kmh": 17.5,
+    "heading_zone_id": "zone-08"
+   }
+  },
+  {
+   "at_ms": 2500,
+   "sensor_id": "cit-feed-08",
+   "type": "citizen_activity",
+   "zone_id": "zone-08",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-88213",
+    "activity": "running",
+    "speed_kmh": 19.0,
+    "heading_zone_id": "zone-09"
+   }
+  },
+  {
+   "at_ms": 3000,
+   "sensor_id": "cit-feed-03",
+   "type": "citizen_activity",
+   "zone_id": "zone-03",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-30577",
+    "activity": "running",
+    "speed_kmh": 11.5,
+    "heading_zone_id": "zone-06"
+   }
+  },
+  {
+   "at_ms": 3500,
+   "sensor_id": "cit-feed-08",
+   "type": "citizen_activity",
+   "zone_id": "zone-08",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-88213",
+    "activity": "running",
+    "speed_kmh": 18.2,
+    "heading_zone_id": "zone-09"
+   }
+  }
+ ],
+ "expect": {
+  "dispatched": [
+   {
+    "unit_type": "police",
+    "mode": "pursuit",
+    "target_id": "cit-88213"
+   }
+  ],
+  "events_in_order": [
+   [
+    "brain.incident.opened",
+    "brain.action.requested",
+    "brain.guardian.unavailable"
+   ]
+  ],
+  "forbidden_events": [
+   "brain.reading.rejected",
+   "brain.incident.closed"
+  ],
+  "event_counts": {
+   "brain.guardian.unavailable": 1
+  },
+  "scripted_team": {
+   "dispatched": [
+    {
+     "unit_type": "police",
+     "mode": "contain",
+     "zone_id": "zone-04"
+    },
+    {
+     "unit_type": "police",
+     "mode": "contain",
+     "zone_id": "zone-08"
+    }
+   ]
+  }
+ },
+ "claim": "Proves: with no Guardian and no model the Brain sends nothing it has no trusted verdict for, and the scripted team still plans.",
+ "how_to_verify": "log logs/t19-*.jsonl; `uv run brain scenario t19`; tests/test_extra_scenarios.py (the hung model is supplied by the test).",
+ "short": "Guardian out, model hung",
+ "faults": {
+  "guardian": {
+   "after_verdicts": 9
+  }
+ }
+}

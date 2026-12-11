@@ -1,0 +1,53 @@
+City Ground Zero · Digital Twin run log
+Run:     INC-0002 (Vehicle fire)
+Started: 2026-12-07 11:52:16 (local time, UTC+01:00)
+Layers:  Twin 'city-twin' at https://127.0.0.1:8740/mcp · Brain 'city-brain' at https://127.0.0.1:8741/mcp (stand-in) · Guardian 'guardian' at https://127.0.0.1:8742/mcp (stand-in)
+Links:   MCP /mcp (Streamable HTTP) over mutually authenticated TLS 1.3+ for the Brain, configured in twin.conf
+Each line: time · who → whom · what happened. Indented '↳' lines carry the details and payload;
+show the lines alone with: python3 twin/src/tools/mcp/runlog.py <this file>
+----------------------------------------------------------------------------------------------------------------------
+11:52:16.083  TWIN                Opened the run log for INC-0002 (vehicle fire): 2026-12-07_11-52-16_INC-0002_vehicle-fire.log
+11:52:16.083  TWIN                INC-0002: Vehicle fire reported
+              ↳ {"sim_time_s":162.6,"phase":"coasting","location":{"edge":"-163096051#0"}}
+11:52:16.083  TWIN                INC-0002: civ_r0013 loses engine power and coasts to a stop
+              ↳ {"sim_time_s":162.6,"phase":"coasting","location":{"edge":"-163096051#0"}}
+11:52:22.197  TWIN                INC-0002: Vehicle stopped in lane with hazard lights; lane closed to through traffic
+              ↳ {"sim_time_s":168.7,"phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19}}
+11:52:22.197  TWIN                INC-0002: Response plan: traffic_control, fire_suppression, recovery
+              ↳ {"sim_time_s":168.7,"phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19}}
+11:52:22.197  TWIN → BRAIN        Reported INC-0002: vehicle fire at D.3, minor: callers need police (traffic control), fire (fire suppression)
+              ↳ {"tool":"report_incident","arguments":{"incident":{"id":"INC-0002","kind":"vehicle_fire","title":"Vehicle fire","category":"fire","severity":"minor","phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19},"point":{"x":455.883,"z":-355.185},"participants":["civ_r0013"],"injuries":[],"callers":0,"units":[],"label":"","block":"D.3"},"requests":[{"aid_allowed":false,"ask":1,"id":"INC-0002-R1","kind":"police","location":{"x":455.883,"z":-355.185},"role":"traffic_control","waiting_s":0.0},{"aid_allowed":false,"ask":1,"id":"INC-0002-R2","kind":"fire","location":{"x":455.883,"z":-355.185},"role":"fire_suppression","waiting_s":0.0}]},"_meta":{"correlationId":"INC-0002"}}
+11:52:22.202  BRAIN → TWIN        Acknowledged INC-0002: 2 of 2 call(s) passed to the Brain
+              ↳ {"accepted":true,"case":"CASE-INC-0002","note":"2 of 2 call(s) passed to the Brain"}
+11:52:22.447  BRAIN → TWIN        Dispatch decision for INC-0002: POL-4 for INC-0002-R1
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0002","decisions":[{"request":"INC-0002-R1","ask":1,"action":"unit","unit":"POL-4","reason":"Fire reported in D (call-INC-0002-R1#1796640684657, call-INC-0002-R2#1796640684657). Rule POL-006."}]},"_meta":{}}
+11:52:22.511  TWIN → BRAIN        Dispatch accepted: INC-0002-R1: POL-4
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:52:22.511Z","incident":"INC-0002","applied":"INC-0002-R1: POL-4"}
+11:52:22.599  BRAIN → TWIN        Dispatch decision for INC-0002: FIRE-2 for INC-0002-R2
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0002","decisions":[{"request":"INC-0002-R2","ask":1,"action":"unit","unit":"FIRE-2","reason":"Fire reported in D (call-INC-0002-R1#1796640684657, call-INC-0002-R2#1796640684657). Rule FIR-001."}]},"_meta":{}}
+11:52:22.675  TWIN → BRAIN        Dispatch accepted: INC-0002-R2: FIRE-2
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:52:22.675Z","incident":"INC-0002","applied":"INC-0002-R2: FIRE-2"}
+11:52:30.108  TWIN                INC-0002: Smoke from the engine bay turns into an engine fire
+              ↳ {"sim_time_s":176.6,"phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19}}
+11:53:02.499  TWIN                INC-0002: The driver of civ_r0013 called Police Headquarters
+              ↳ {"sim_time_s":209.0,"phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19}}
+11:53:24.529  TWIN                INC-0002: The driver of civ_r0013 hung up on Police Headquarters
+              ↳ {"sim_time_s":231.0,"phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19}}
+11:53:24.529  TWIN                INC-0002: POL-4 dispatched (traffic_control)
+              ↳ {"sim_time_s":231.0,"phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19}}
+11:53:24.529  TWIN                INC-0002: The driver of civ_r0013 called Fire Station 1
+              ↳ {"sim_time_s":231.0,"phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19}}
+11:53:44.522  TWIN                INC-0002: The driver of civ_r0013 hung up on Fire Station 1
+              ↳ {"sim_time_s":250.9,"phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19}}
+11:53:44.522  TWIN                INC-0002: FIRE-2 dispatched (fire_suppression)
+              ↳ {"sim_time_s":250.9,"phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19}}
+11:53:52.252  TWIN → BRAIN        Asked again for INC-0002: tow (recovery) or mutual aid
+              ↳ {"tool":"report_incident","arguments":{"incident":{"id":"INC-0002","kind":"vehicle_fire","title":"Vehicle fire","category":"fire","severity":"minor","phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19},"point":{"x":455.883,"z":-355.185},"participants":["civ_r0013"],"injuries":[],"callers":1,"units":[{"kind":"police","role":"traffic_control","status":"en_route","unit":"POL-4"},{"kind":"fire","role":"fire_suppression","status":"mobilizing","unit":"FIRE-2"}],"label":"","block":"D.3"},"requests":[{"aid_allowed":true,"ask":1,"id":"INC-0002-R3","kind":"tow","location":{"x":455.883,"z":-355.185},"role":"recovery","waiting_s":90.1}]},"_meta":{"correlationId":"INC-0002"}}
+11:53:52.260  BRAIN → TWIN        Acknowledged INC-0002: 1 of 1 call(s) passed to the Brain
+              ↳ {"accepted":true,"case":"CASE-INC-0002","note":"1 of 1 call(s) passed to the Brain"}
+11:53:52.350  BRAIN → TWIN        Dispatch decision for INC-0002: mutual aid for INC-0002-R3
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0002","decisions":[{"request":"INC-0002-R3","ask":1,"action":"mutual_aid","reason":"no free tow unit"}]},"_meta":{}}
+11:53:52.450  TWIN → BRAIN        Dispatch accepted: INC-0002-R3: mutual_aid
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:53:52.450Z","incident":"INC-0002","applied":"INC-0002-R3: mutual_aid"}
+11:53:52.561  TWIN                INC-0002: The driver of civ_r0013 called Regional mutual-aid control
+              ↳ {"sim_time_s":259.0,"phase":"responding","location":{"edge":"-163096051#0","pos":72.8,"x":455.88,"z":-355.19}}

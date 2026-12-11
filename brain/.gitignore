@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+state/
+
+
+# logs/ itself is NOT ignored: the Phase 1 rules ask for a log per run stored in the repository (tests/test_phase1_requirements.py).
+# Timestamped run logs are ignored so local runs do not pile up; commit one that matters with `git add -f`
+# (logs/canonical/ holds one verified log per scenario). `make clean` deletes them.
+logs/*-20[0-9][0-9][01][0-9][0-3][0-9]T*
+
+# What serve, sleep and the Academy write when they are pointed at a folder here
+episodes/
+tuned/
+learned/
+.impeccable/review/

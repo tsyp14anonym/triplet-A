@@ -1,0 +1,83 @@
+{
+  "id": "t22",
+  "name": "A fire and a crash",
+  "claim": "Proves: two incidents at once each get the right unit.",
+  "layers": [
+    "Twin",
+    "Guardian",
+    "City Brain"
+  ],
+  "description": "A camera sees smoke and a caller reports a fire. Next door, another camera sees a collision and a caller asks for medical help.",
+  "expected_brain": "Sends a fire unit to the fire and an ambulance to the crash, and turns a signal green on the way.",
+  "how_to_verify": "Visible on the timeline screen; log logs/t22-*.jsonl; `uv run brain scenario t22`.",
+  "topology": "topology/small-city.json",
+  "guardian": {
+    "default": "trusted",
+    "overrides": {}
+  },
+  "events": [
+    {
+      "at_ms": 0,
+      "sensor_id": "tcam-06-01",
+      "type": "traffic_camera",
+      "zone_id": "zone-06",
+      "value": {
+        "smoke_detected": true,
+        "congestion_score": 0.4,
+        "vehicle_count": 20,
+        "avg_speed_kmh": 30.0
+      }
+    },
+    {
+      "at_ms": 400,
+      "sensor_id": "call-feed-06",
+      "type": "emergency_call",
+      "zone_id": "zone-06",
+      "value": {
+        "call_id": "c1",
+        "category": "fire",
+        "caller_confidence": 0.9
+      }
+    },
+    {
+      "at_ms": 1500,
+      "sensor_id": "cam-07-02",
+      "type": "cctv_anomaly",
+      "zone_id": "zone-07",
+      "value": {
+        "anomaly_type": "collision",
+        "confidence": 0.9
+      }
+    },
+    {
+      "at_ms": 1900,
+      "sensor_id": "call-feed-07",
+      "type": "emergency_call",
+      "zone_id": "zone-07",
+      "value": {
+        "call_id": "c2",
+        "category": "medical",
+        "caller_confidence": 0.9
+      }
+    }
+  ],
+  "expect": {
+    "dispatched": [
+      {
+        "unit_type": "fire"
+      },
+      {
+        "unit_type": "ambulance"
+      }
+    ],
+    "actuated": [
+      {
+        "action": "set_signal_phase",
+        "params": {
+          "phase": "green"
+        }
+      }
+    ]
+  },
+  "short": "Fire, crash"
+}

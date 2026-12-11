@@ -1,0 +1,65 @@
+# Production: the Brain with the real Twin and the Guardian team's real broker. Secrets come from files the setup in
+# ../deploy/brain-vault/ writes (never committed); nothing secret is in this file. How to run it: ../deploy/brain-vault/README.md.
+#   KAFKA_BRAIN_USERNAME=brain uv run --extra kafka brain serve --live --config config/partners.prod.yaml
+
+twin:
+  adapter: city
+  url: https://127.0.0.1:8740/mcp
+  require_signature: false          # the twin signs nothing; what keeps the link honest is mutual TLS
+  tls: {ca: ../deploy/brain-vault/twin-tls/triplet-ca.cert.pem, cert: ../deploy/brain-vault/twin-tls/city-brain.cert.pem, key: ../deploy/brain-vault/twin-tls/city-brain.key.pem}   # from the Twin team; valid for localhost only
+  city: {listen_host: 127.0.0.1, listen_port: 8741,   # where the twin's report_incident / close_incident arrive
+         families: [air, traffic, flood],              # the families a pack reads; the twin's other ten are 60 % of its readings and none is used
+         deadband: 1.5}                                # smaller moves are sensor noise, not a new reading
+  # Each call in a report is its own witness and says what the incident is (a crash is a medical call), so the gate's two-source rule
+  # (policy.yaml, unchanged) passes on a real multi-call incident. Each call also names its unit, so a fire's police and ambulance calls are
+  # answered too (rules POL-006, FIR-003, FIR-004, REC-001 for tow); utility calls and lone callers stay with the twin's dispatcher.
+  # The twin's families -> the contract's types, and the contract's fields built from the twin's metrics (units from the twin's own code):
+  type_aliases: {air: air_quality, traffic: traffic_camera, flood: water_level}
+  # A routine reading that waited this long inside the Brain is refused as stale (its timestamp is set when the adapter reads it); the next
+  # poll brings a fresher one. Calls and statuses are never limited.
+  max_age_by_type: {air_quality: 30, traffic_camera: 30, water_level: 30}
+  profiles:
+    air_quality: {aqi: {from: air_quality_index}, pm25_ugm3: {from: pm2_5}, pm10_ugm3: {from: pm10}}   # the twin's pm in ug/m3, as the contract
+    traffic_camera: {congestion_score: {from: occupancy, scale: 0.01}, avg_speed_kmh: {from: speed}}   # occupancy is 0-100 %, speed km/h
+    water_level: {level_m: {from: surface_water_depth, scale: 0.001}}                                   # the twin sends millimetres
+  # The forward models' floors at this twin's scale (a surprise is 4 spreads off), measured on its recorded readings. Its water gauge spans
+  # 0-42 mm, so policy.yaml's 3 cm floor could never surprise; air fits as it is.
+  min_spread: {level_m: 0.001, congestion_score: 0.1, vehicle_count: 1.5}
+  flood_line_m: 0.02   # 20 mm: above what the twin's rain settles at (8 mm), below its storm (27 mm)
+  history_check: false   # off, as in partners.city.yaml: this twin's sensors jump as normal behaviour
+  # shortcut: power meters, cameras, seismic, parking and the rest have no contract type or no source for a required field
+  # (power_load needs capacity_kw), so the Brain ignores them; add a type to the contract before aliasing them.
+  #
+  # Routine readings over the Guardian's Kafka instead of polling read_all (plan step 1.7; off by default). The twin's pushed calls and closes
+  # and every action stay on its MCP above; a consumer offset is committed only once the Brain has saved the reading. Needs, from other teams,
+  # the twin feeding `telemetry-ingest` and a Kafka user and ACL for the Brain's group (Read on `telemetry-validated` and the group).
+  # Trust: the twin's HMAC does not survive the Guardian's transform, so `require_signature: false` stays and the topic ACL is what is trusted
+  # (only the Guardian may write `telemetry-validated`). To turn it on, add `readings: kafka` to `city` above and uncomment:
+  # kafka:
+  #   bootstrap: localhost:29094,localhost:29095,localhost:29096
+  #   security_protocol: SASL_PLAINTEXT       # user and password from KAFKA_BRAIN_USERNAME and KAFKA_BRAIN_PASSWORD
+  #   group_id: brain-readings                 # not the verdict consumer's group: one rebalance must not stall the other
+  #   readings_topic: telemetry-validated
+  #   reorder_ms: 200                         # a reading waits this long for an earlier one of its sensor from another partition
+  # A Kafka reading is one metric, `value: {value, unit}`, so the profiles above become `from: value`, for example
+  # `water_level: {level_m: {from: value, scale: 0.001}}`, once the twin team says which metric each sensor feeds.
+brain:
+  head_start_s: 0   # about 18 readings a second: no reading waits for a team (models.yaml allows up to 1 s); the team runs beside the loop
+
+# The REAL Guardian: its signed verdicts over Kafka (docs/GUARDIAN-KAFKA.md) instead of the mock's REST answers.
+#   export KAFKA_BRAIN_USERNAME=brain KAFKA_BRAIN_PASSWORD="$(cat ../guardian/secrets/kafka_brain_password.txt)"
+#   uv run --extra kafka python scripts/twin_to_guardian.py        # until the Twin publishes to telemetry-ingest itself
+#   uv run --extra kafka brain serve --live --config config/partners.city-real-guardian.yaml
+guardian:
+  adapter: kafka
+  # The Twin sends each emergency call to the Guardian, so the Brain waits for a verdict on it; only the Twin's own status messages go unjudged.
+  unjudged_types: [case_status, unit_status]
+  verdict_deadline_ms: 8000   # the Twin answers a call itself after 10 s
+  kafka:
+    bootstrap: 197.5.133.180:29094,197.5.133.180:29095,197.5.133.180:29096,197.5.133.180:29097
+    security_protocol: SASL_SSL
+    password_file: ../deploy/brain-vault/secrets/broker/kafka/brain.password
+    tls: {ca: ../deploy/brain-vault/secrets/broker/kafka/ca.crt}
+    public_key_file: ../deploy/brain-vault/secrets/signing/guardian/public.pem          # every verdict's signature is checked against it
+    jwe_private_key_file: ../deploy/brain-vault/secrets/comm/brain/guardian/private.pem   # their production verdicts are encrypted
+    standing_trust_s: 60

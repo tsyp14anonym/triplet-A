@@ -1,0 +1,51 @@
+City Ground Zero · Digital Twin run log
+Run:     INC-0004 (Building fire)
+Started: 2026-12-07 11:53:06 (local time, UTC+01:00)
+Layers:  Twin 'city-twin' at https://127.0.0.1:8740/mcp · Brain 'city-brain' at https://127.0.0.1:8741/mcp (stand-in) · Guardian 'guardian' at https://127.0.0.1:8742/mcp (stand-in)
+Links:   MCP /mcp (Streamable HTTP) over mutually authenticated TLS 1.3+ for the Brain, configured in twin.conf
+Each line: time · who → whom · what happened. Indented '↳' lines carry the details and payload;
+show the lines alone with: python3 twin/src/tools/mcp/runlog.py <this file>
+----------------------------------------------------------------------------------------------------------------------
+11:53:06.516  TWIN                Opened the run log for INC-0004 (building fire): 2026-12-07_11-53-06_INC-0004_building-fire.log
+11:53:06.516  TWIN                INC-0004: Building fire reported
+              ↳ {"sim_time_s":212.9,"phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359}}
+11:53:06.516  TWIN                INC-0004: Fire reported; apparatus responding
+              ↳ {"sim_time_s":212.9,"phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359}}
+11:53:06.517  TWIN → BRAIN        Reported INC-0004: building fire at F.1, minor: callers need fire (fire attack), fire (fire support), police (traffic control), ambulance (medical standby)
+              ↳ {"tool":"report_incident","arguments":{"incident":{"id":"INC-0004","kind":"building_fire","title":"Building fire","category":"fire","severity":"minor","phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359},"point":{"x":-353.149,"z":-150.27},"participants":[],"injuries":[],"callers":0,"units":[],"label":"","block":"F.1"},"requests":[{"aid_allowed":false,"ask":1,"id":"INC-0004-R1","kind":"fire","location":{"x":-353.149,"z":-150.27},"role":"fire_attack","waiting_s":0.1},{"aid_allowed":false,"ask":1,"id":"INC-0004-R2","kind":"fire","location":{"x":-353.149,"z":-150.27},"role":"fire_support","waiting_s":0.1},{"aid_allowed":false,"ask":1,"id":"INC-0004-R3","kind":"police","location":{"x":-353.149,"z":-150.27},"role":"traffic_control","waiting_s":0.1},{"aid_allowed":false,"ask":1,"id":"INC-0004-R4","kind":"ambulance","location":{"x":-353.149,"z":-150.27},"role":"medical_standby","waiting_s":0.1}]},"_meta":{"correlationId":"INC-0004"}}
+11:53:06.521  BRAIN → TWIN        Acknowledged INC-0004: 4 of 4 call(s) passed to the Brain
+              ↳ {"accepted":true,"case":"CASE-INC-0004","note":"4 of 4 call(s) passed to the Brain"}
+11:53:06.697  BRAIN → TWIN        Dispatch decision for INC-0004: FIRE-1 for INC-0004-R1, hold INC-0004-R2
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0004","decisions":[{"request":"INC-0004-R1","ask":1,"action":"unit","unit":"FIRE-1","reason":"Fire reported in F (call-INC-0004-R1#1796640684657, call-INC-0004-R2#1796640684657). Rule FIR-001."},{"request":"INC-0004-R2","ask":1,"action":"hold","reason":"no free fire unit"}]},"_meta":{}}
+11:53:06.855  TWIN → BRAIN        Dispatch accepted: INC-0004-R1: FIRE-1; INC-0004-R2: hold
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:53:06.854Z","incident":"INC-0004","applied":"INC-0004-R1: FIRE-1; INC-0004-R2: hold"}
+11:53:06.938  BRAIN → TWIN        Dispatch decision for INC-0004: POL-1 for INC-0004-R3
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0004","decisions":[{"request":"INC-0004-R3","ask":1,"action":"unit","unit":"POL-1","reason":"Fire reported in F (call-INC-0004-R1#1796640684657, call-INC-0004-R2#1796640684657, call-INC-0004-R3#1796640684657). Rule POL-006."}]},"_meta":{}}
+11:53:07.031  TWIN → BRAIN        Dispatch accepted: INC-0004-R3: POL-1
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:53:07.031Z","incident":"INC-0004","applied":"INC-0004-R3: POL-1"}
+11:53:07.254  BRAIN → TWIN        Dispatch decision for INC-0004: AMB-2 for INC-0004-R4
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0004","decisions":[{"request":"INC-0004-R4","ask":1,"action":"unit","unit":"AMB-2","reason":"Fire reported in F (call-INC-0004-R1#1796640684657, call-INC-0004-R2#1796640684657, call-INC-0004-R3#1796640684657, call-INC-0004-R4#1796640684657). Rule FIR-003."}]},"_meta":{}}
+11:53:07.371  TWIN → BRAIN        Dispatch accepted: INC-0004-R4: AMB-2
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:53:07.371Z","incident":"INC-0004","applied":"INC-0004-R4: AMB-2"}
+11:53:26.526  TWIN → BRAIN        Asked again for INC-0004: fire (fire support) or mutual aid
+              ↳ {"tool":"report_incident","arguments":{"incident":{"id":"INC-0004","kind":"building_fire","title":"Building fire","category":"fire","severity":"minor","phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359},"point":{"x":-353.149,"z":-150.27},"participants":[],"injuries":[],"callers":1,"units":[],"label":"","block":"F.1"},"requests":[{"aid_allowed":true,"ask":2,"id":"INC-0004-R2","kind":"fire","location":{"x":-353.149,"z":-150.27},"role":"fire_support","waiting_s":20.1}]},"_meta":{"correlationId":"INC-0004"}}
+11:53:26.531  BRAIN → TWIN        Acknowledged INC-0004: 1 of 1 call(s) passed to the Brain
+              ↳ {"accepted":true,"case":"CASE-INC-0004","note":"1 of 1 call(s) passed to the Brain"}
+11:53:26.713  BRAIN → TWIN        Dispatch decision for INC-0004: mutual aid for INC-0004-R2
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0004","decisions":[{"request":"INC-0004-R2","ask":2,"action":"mutual_aid","reason":"no free fire unit"}]},"_meta":{}}
+11:53:26.839  TWIN → BRAIN        Dispatch accepted: INC-0004-R2: mutual_aid
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:53:26.838Z","incident":"INC-0004","applied":"INC-0004-R2: mutual_aid"}
+11:53:26.839  TWIN                INC-0004: A passer-by called Fire Station 1
+              ↳ {"sim_time_s":233.3,"phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359}}
+11:53:54.678  TWIN                INC-0004: A passer-by hung up on Fire Station 1
+              ↳ {"sim_time_s":261.1,"phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359}}
+11:53:54.678  TWIN                INC-0004: FIRE-1 dispatched (fire_attack)
+              ↳ {"sim_time_s":261.1,"phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359}}
+11:53:54.678  TWIN                INC-0004: A passer-by called Police Headquarters
+              ↳ {"sim_time_s":261.1,"phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359}}
+11:54:14.000  TWIN                INC-0004: A passer-by hung up on Police Headquarters
+              ↳ {"sim_time_s":280.5,"phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359}}
+11:54:14.000  TWIN                INC-0004: POL-1 dispatched (traffic_control)
+              ↳ {"sim_time_s":280.5,"phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359}}
+11:54:14.000  TWIN                INC-0004: A passer-by called Hospital A EMS
+              ↳ {"sim_time_s":280.5,"phase":"responding","location":{"building":"Block_r3c3_Building_011","edge":"-26298949#16","pos":16.0,"x":-353.149230957031,"z":-150.269866943359}}

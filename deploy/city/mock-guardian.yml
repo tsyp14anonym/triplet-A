@@ -1,0 +1,21 @@
+# For a demo without the Guardian (its Kafka down, or no verdict in time): the Brain asks its own mock Guardian, which trusts every reading,
+# instead of reading the real Guardian's verdicts, so the safety gate no longer waits for them. Say so on stage.
+#
+#   docker compose -f docker-compose.yml -f deploy/city/mock-guardian.yml up -d --build --wait
+#
+# Back to the real Guardian: `docker compose up -d --wait --remove-orphans`.
+services:
+  mock-guardian:
+    image: city/brain:latest
+    network_mode: host
+    restart: unless-stopped
+    entrypoint: ["python", "-m", "mocks.guardian", "--port", "8766"]
+    command: []
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8766), 2).close()"]
+      interval: 5s
+      retries: 12
+  brain:
+    environment: { CITY_GUARDIAN: mock }
+    depends_on:
+      mock-guardian: { condition: service_healthy }

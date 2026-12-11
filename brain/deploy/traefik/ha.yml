@@ -1,0 +1,30 @@
+# The HA pair's one door (plan step S3.3; docker-compose.ha.yml). Traefik sends each request to whichever Brain is ready, so the Twin and the people
+# using the screen keep one address through a failover.
+#
+# Cross-team ask (Twin team): in twin/twin.conf `[partner:brain]`, set `url = https://<this host>:8741/mcp` (the `push` entry point below, a stable
+# hostname such as brain.triplet.local, not one instance's address), keep `identity = city-brain`, and `standin = no`. TLS is passed through, so the
+# Brain still checks the Twin's certificate itself, and every Brain instance must serve a `city-brain` certificate whose SANs include that hostname.
+http:
+  routers:
+    brain: {rule: "PathPrefix(`/`)", entryPoints: [web], service: brain}   # the screen, the API, /metrics and partner event pushes
+  services:
+    brain:
+      loadBalancer:
+        servers: [{url: "http://brain-a:8002"}, {url: "http://brain-b:8002"}]
+        # Only a 2xx keeps an instance in: /leader is 200 on the Brain that holds the leader lock (S3.2) and 503 on the standby. Not /readyz:
+        # a leader whose Guardian is out is not ready (fail-closed) but is still the one to reach.
+        healthCheck: {path: /leader, interval: 2s, timeout: 1s}
+
+tcp:
+  routers:
+    push:   # the Twin's report_incident / close_incident (twin.city.listen_port), mutual TLS end to end
+      rule: "HostSNI(`*`)"
+      entryPoints: [push]
+      service: push
+      tls: {passthrough: true}
+  services:
+    push:
+      loadBalancer:
+        servers: [{address: "brain-a:8741"}, {address: "brain-b:8741"}]
+        # A TCP check can only connect, not read /readyz: it works because the S3.2 standby does not listen until it wins the lock.
+        healthCheck: {interval: 2s, timeout: 1s}

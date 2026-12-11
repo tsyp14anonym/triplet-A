@@ -1,0 +1,35 @@
+City Ground Zero · Digital Twin run log
+Run:     INC-0003 (Red-light collision)
+Started: 2026-12-07 11:52:41 (local time, UTC+01:00)
+Layers:  Twin 'city-twin' at https://127.0.0.1:8740/mcp · Brain 'city-brain' at https://127.0.0.1:8741/mcp (stand-in) · Guardian 'guardian' at https://127.0.0.1:8742/mcp (stand-in)
+Links:   MCP /mcp (Streamable HTTP) over mutually authenticated TLS 1.3+ for the Brain, configured in twin.conf
+Each line: time · who → whom · what happened. Indented '↳' lines carry the details and payload;
+show the lines alone with: python3 twin/src/tools/mcp/runlog.py <this file>
+----------------------------------------------------------------------------------------------------------------------
+11:52:41.250  TWIN                Opened the run log for INC-0003 (red-light collision): 2026-12-07_11-52-41_INC-0003_red-light-collision.log
+11:52:41.250  TWIN                INC-0003: Red-light collision reported
+              ↳ {"sim_time_s":187.7,"phase":"arming","location":{}}
+11:53:11.228  TWIN                INC-0003: No safe geometry for this collision type yet; still searching with relaxed constraints
+              ↳ {"sim_time_s":217.7,"phase":"arming","location":{}}
+11:53:21.116  TWIN                INC-0003: civ_041 approaches 288093619 on red without slowing; civ_017 is crossing on green
+              ↳ {"sim_time_s":227.6,"phase":"approach","location":{"edge":"26299018#0","junction":"288093619"}}
+11:53:29.663  TWIN                INC-0003: Impact at 43 km/h (severe)
+              ↳ {"sim_time_s":236.1,"phase":"sliding","location":{"edge":"26299018#0","junction":"288093619","x":417.23,"z":-336.91}}
+11:53:30.145  TWIN                INC-0003: Junction 288093619 under police control; only paths physically clear of the wreck may move while apparatus stage
+              ↳ {"sim_time_s":236.7,"phase":"responding","location":{"edge":"26299018#0","junction":"288093619","x":417.23,"z":-336.91}}
+11:53:30.145  TWIN                INC-0003: Response plan: traffic_control, investigation, medical, fire_safety, recovery, recovery
+              ↳ {"sim_time_s":236.7,"phase":"responding","location":{"edge":"26299018#0","junction":"288093619","x":417.23,"z":-336.91}}
+11:53:30.247  TWIN → BRAIN        Reported INC-0003: red-light collision at D.3, severe: callers need police (traffic control), police (investigation), ambulance (medical)
+              ↳ {"tool":"report_incident","arguments":{"incident":{"id":"INC-0003","kind":"red_light_tbone","title":"Red-light collision","category":"collision","severity":"severe","phase":"responding","location":{"edge":"26299018#0","junction":"288093619","x":417.23,"z":-336.91},"point":{"x":417.228,"z":-336.909},"participants":["civ_041","civ_017"],"injuries":["civ_041","civ_017"],"callers":0,"units":[],"label":"","block":"D.3"},"requests":[{"aid_allowed":false,"ask":1,"id":"INC-0003-R1","kind":"police","location":{"x":417.228,"z":-336.909},"role":"traffic_control","waiting_s":0.1},{"aid_allowed":false,"ask":1,"id":"INC-0003-R2","kind":"police","location":{"x":417.228,"z":-336.909},"role":"investigation","waiting_s":0.1},{"aid_allowed":false,"ask":1,"id":"INC-0003-R3","kind":"ambulance","location":{"x":417.228,"z":-336.909},"role":"medical","waiting_s":0.1}]},"_meta":{"correlationId":"INC-0003"}}
+11:53:30.251  BRAIN → TWIN        Acknowledged INC-0003: 3 of 3 call(s) passed to the Brain
+              ↳ {"accepted":true,"case":"CASE-INC-0003","note":"3 of 3 call(s) passed to the Brain"}
+11:53:30.526  BRAIN → TWIN        Dispatch decision for INC-0003: POL-2 for INC-0003-R1, hold INC-0003-R2
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0003","decisions":[{"request":"INC-0003-R1","ask":1,"action":"unit","unit":"POL-2","reason":"Accident reported in D (call-INC-0003-R1#1796640684657, call-INC-0003-R2#1796640684657). Rule POL-006."},{"request":"INC-0003-R2","ask":1,"action":"hold","reason":"no free police unit"}]},"_meta":{}}
+11:53:30.615  TWIN → BRAIN        Dispatch accepted: INC-0003-R1: POL-2; INC-0003-R2: hold
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:53:30.615Z","incident":"INC-0003","applied":"INC-0003-R1: POL-2; INC-0003-R2: hold"}
+11:53:30.813  BRAIN → TWIN        Dispatch decision for INC-0003: AMB-3 for INC-0003-R3
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0003","decisions":[{"request":"INC-0003-R3","ask":1,"action":"unit","unit":"AMB-3","reason":"Accident reported in D (call-INC-0003-R1#1796640684657, call-INC-0003-R2#1796640684657, call-INC-0003-R3#1796640684657). Rule FIR-002."}]},"_meta":{}}
+11:53:30.895  TWIN → BRAIN        Dispatch accepted: INC-0003-R3: AMB-3
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:53:30.895Z","incident":"INC-0003","applied":"INC-0003-R3: AMB-3"}
+11:54:10.681  TWIN                INC-0003: The driver of civ_017 called Police Headquarters
+              ↳ {"sim_time_s":277.1,"phase":"responding","location":{"edge":"26299018#0","junction":"288093619","x":417.23,"z":-336.91}}

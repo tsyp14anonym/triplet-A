@@ -1,0 +1,24 @@
+# The Digital Twin: Godot (headless), SUMO and the Twin team's Python, with their code as it is. Same versions as twin/run_control_room.sh.
+FROM python:3.12-slim-bookworm
+ARG GODOT=4.7.2
+# libGL and the three X libraries: SUMO links to them even without a window.
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip libfontconfig1 libgl1 libx11-6 libxext6 libxrender1 && rm -rf /var/lib/apt/lists/*
+RUN cd /tmp && base="https://github.com/godotengine/godot/releases/download/${GODOT}-stable" && zip="Godot_v${GODOT}-stable_linux.x86_64.zip" \
+ && curl -fsSL --retry 5 -o "$zip" "$base/$zip" && curl -fsSL --retry 5 -o sums "$base/SHA512-SUMS.txt" && grep " $zip\$" sums | sha512sum -c - \
+ && unzip -q "$zip" && install -m 755 "Godot_v${GODOT}-stable_linux.x86_64" /usr/local/bin/godot && rm -rf /tmp/*
+RUN pip install --no-cache-dir "eclipse-sumo==1.25.0" "cryptography>=42" "confluent-kafka>=2.16"
+RUN useradd --uid 1000 --create-home city && mkdir -p /city/logs /city/twin/keys /city/twin/.runtime/layers/secrets && chown -R city /city
+COPY --chown=city twin /city/twin
+COPY --chown=city deploy/city/twin.sh deploy/city/trigger.py deploy/city/more_units.py deploy/city/steady_city.py deploy/city/calls_to_guardian.py deploy/city/signal_control.py deploy/city/instrument_noise.py /city/
+USER city
+# The Twin's own thread bug crashes the city (deploy/city/steady_city.py says where).
+RUN python /city/steady_city.py /city/twin/src/scripts/sim_api.gd
+# A busy city ran out of units (two fire engines, one building fire takes both): CITY_EXTRA_UNITS=0 keeps the Twin's own fleet.
+ARG CITY_EXTRA_UNITS=1
+RUN [ "$CITY_EXTRA_UNITS" != 1 ] || python /city/more_units.py /city/twin/src/sumo/emergency_depots.json
+# Noise-free readings look stuck to the Guardian's model (deploy/city/instrument_noise.py): CITY_SENSOR_NOISE=0 keeps the Twin's own.
+ARG CITY_SENSOR_NOISE=1
+RUN [ "$CITY_SENSOR_NOISE" != 1 ] || python /city/instrument_noise.py /city/twin/src/scripts/environment_system.gd
+# The first import compiles the city's scripts and assets; done here, so a start needs no wait and no network.
+RUN godot --headless --path /city/twin/src --import || godot --headless --path /city/twin/src --import
+CMD ["bash", "/city/twin.sh"]

@@ -1,0 +1,33 @@
+# `make chaos` (docker-compose.chaos.yml): partners.full.yaml with every partner reached through Toxiproxy (deploy/toxiproxy/proxies.json),
+# so a fault is one call to Toxiproxy's API. The Brain runs `serve --live` on it, so /readyz reports the real partners.
+twin:
+  adapter: mcp
+  url: http://toxiproxy:18765/mcp
+  hmac_secret_env: TWIN_HMAC_SECRET
+  require_signature: true
+  poll_interval_ms: 200
+guardian:
+  adapter: rest
+  url: http://toxiproxy:18766
+  mode: sidecar
+  verdict_deadline_ms: 2000
+brain:
+  signing_secret_env: BRAIN_HMAC_SECRET
+  log_dir: logs
+  state_file: state/brain.sqlite
+  accepted_contract_versions: ["2026-09-17"]
+  reference_docs: ["INTERFACE.md"]
+  episodes_dir: state/episodes
+  learned_dir: state/learned
+graph:
+  backend: neo4j
+  uri: bolt://toxiproxy:17687
+  user: neo4j
+  password_env: NEO4J_PASSWORD
+  database: neo4j
+  qdrant_url: http://toxiproxy:16333
+  qdrant_fusion: server
+observability:
+  dashboard_url: http://grafana.localhost:8000/d/city-brain
+security:
+  require: never

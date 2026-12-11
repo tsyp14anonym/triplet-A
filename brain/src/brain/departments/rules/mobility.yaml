@@ -1,0 +1,29 @@
+# Traffic reflexes.
+rules:
+  - id: MOB-001
+    name: jam.signal.green
+    scope: condition
+    description: Traffic is jammed. Hold the nearest signal on green for two minutes to clear the queue.
+    when:
+      incident.type: jam
+    do:
+      - action: set_signal_phase
+        params:
+          intersection_id: $device.id
+          phase: green
+          duration_s: 120
+
+  # The public side of a jam. Two readings, so a blip that clears at once is not announced; it works on a Twin that has no signal to set.
+  - id: MOB-002
+    name: jam.advisory
+    scope: condition
+    description: A jam has lasted (two readings or more). Tell the zone to expect delays.
+    when:
+      incident.type: jam
+      incident.evidence_count: ">=2"
+    do:
+      - action: broadcast_alert
+        params:
+          message: "Heavy traffic. Expect delays and consider another route."
+          channel: app
+          zone_id: $incident.zone_id

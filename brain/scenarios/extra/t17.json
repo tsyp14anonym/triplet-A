@@ -1,0 +1,243 @@
+{
+ "id": "t17",
+ "name": "A crime and a flood at once",
+ "short": "Crime and flood",
+ "layers": [
+  "Twin",
+  "Guardian",
+  "City Brain"
+ ],
+ "claim": "Proves: two incidents at once are both handled, and no unit is promised twice.",
+ "description": "The t14 robbery and pursuit in Downtown, while the harbour floods. All readings are trusted.",
+ "expected_brain": "Opens a crime and a flood incident. Pursues the suspect as in t14 and handles the flood through the disaster desk. Every unit the gate commits is committed once.",
+ "how_to_verify": "log logs/t17-*.jsonl; `uv run brain scenario t17`; tests/test_extra_scenarios.py.",
+ "topology": "topology/small-city.json",
+ "guardian": {
+  "default": "trusted",
+  "overrides": {}
+ },
+ "events": [
+  {
+   "at_ms": 0,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-10021",
+    "activity": "walking",
+    "speed_kmh": 4.5,
+    "heading_zone_id": "zone-04",
+    "age": 41,
+    "wealth": "medium"
+   }
+  },
+  {
+   "at_ms": 200,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-88213",
+    "activity": "loitering",
+    "speed_kmh": 0.8,
+    "age": 27,
+    "wealth": "low"
+   }
+  },
+  {
+   "at_ms": 400,
+   "sensor_id": "cit-feed-03",
+   "type": "citizen_activity",
+   "zone_id": "zone-03",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-30577",
+    "activity": "running",
+    "speed_kmh": 11.0,
+    "heading_zone_id": "zone-06"
+   }
+  },
+  {
+   "at_ms": 1000,
+   "sensor_id": "cam-07-02",
+   "type": "cctv_anomaly",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "anomaly_type": "robbery",
+    "confidence": 0.93
+   }
+  },
+  {
+   "at_ms": 1200,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-10021",
+    "activity": "walking",
+    "speed_kmh": 4.2,
+    "heading_zone_id": "zone-04"
+   }
+  },
+  {
+   "at_ms": 1200,
+   "sensor_id": "wl-01-01",
+   "type": "water_level",
+   "zone_id": "zone-01",
+   "value": {
+    "level_m": 0.55
+   }
+  },
+  {
+   "at_ms": 1500,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-88213",
+    "activity": "running",
+    "speed_kmh": 17.5,
+    "heading_zone_id": "zone-08"
+   }
+  },
+  {
+   "at_ms": 2200,
+   "sensor_id": "wl-01-01",
+   "type": "water_level",
+   "zone_id": "zone-01",
+   "value": {
+    "level_m": 1.1
+   }
+  },
+  {
+   "at_ms": 2500,
+   "sensor_id": "cit-feed-08",
+   "type": "citizen_activity",
+   "zone_id": "zone-08",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-88213",
+    "activity": "running",
+    "speed_kmh": 19.0,
+    "heading_zone_id": "zone-09"
+   }
+  },
+  {
+   "at_ms": 3000,
+   "sensor_id": "cit-feed-03",
+   "type": "citizen_activity",
+   "zone_id": "zone-03",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-30577",
+    "activity": "running",
+    "speed_kmh": 11.5,
+    "heading_zone_id": "zone-06"
+   }
+  },
+  {
+   "at_ms": 3200,
+   "sensor_id": "wl-01-01",
+   "type": "water_level",
+   "zone_id": "zone-01",
+   "value": {
+    "level_m": 1.35
+   }
+  },
+  {
+   "at_ms": 3300,
+   "sensor_id": "wl-01-02",
+   "type": "water_level",
+   "zone_id": "zone-01",
+   "value": {
+    "level_m": 1.3
+   }
+  },
+  {
+   "at_ms": 3500,
+   "sensor_id": "cit-feed-08",
+   "type": "citizen_activity",
+   "zone_id": "zone-08",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-88213",
+    "activity": "running",
+    "speed_kmh": 18.2,
+    "heading_zone_id": "zone-09"
+   }
+  },
+  {
+   "at_ms": 4000,
+   "sensor_id": "call-feed-01",
+   "type": "emergency_call",
+   "zone_id": "zone-01",
+   "value": {
+    "call_id": "call-55011",
+    "category": "flood",
+    "caller_confidence": 0.7
+   }
+  }
+ ],
+ "expect": {
+  "dispatched": [
+   {
+    "unit_type": "police",
+    "mode": "pursuit",
+    "target_id": "cit-88213"
+   }
+  ],
+  "never_dispatched": [
+   {
+    "unit_type": "fire"
+   },
+   {
+    "unit_type": "ambulance"
+   }
+  ],
+  "actuated": [
+   {
+    "action": "broadcast_alert",
+    "params": {
+     "zone_id": "zone-01"
+    }
+   },
+   {
+    "action": "broadcast_alert",
+    "params": {
+     "zone_id": "zone-07"
+    }
+   }
+  ],
+  "forbidden_events": [
+   "brain.reading.rejected"
+  ],
+  "event_counts": {
+   "brain.incident.opened": 2
+  },
+  "scripted_team": {
+   "dispatched": [
+    {
+     "unit_type": "police",
+     "mode": "contain",
+     "zone_id": "zone-04"
+    },
+    {
+     "unit_type": "police",
+     "mode": "contain",
+     "zone_id": "zone-08"
+    }
+   ],
+   "blocked": [
+    "evidence",
+    "human_approval",
+    "resources"
+   ],
+   "recalled": 2
+  }
+ }
+}

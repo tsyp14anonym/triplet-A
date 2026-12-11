@@ -1,0 +1,30 @@
+# Fire reflexes. `condition` rules run once per open fire incident.
+rules:
+  - id: FIR-001
+    name: fire.respond
+    scope: condition
+    description: A fire is reported. Send the nearest fire unit to the zone.
+    when:
+      incident.type: fire
+    do:
+      - action: dispatch_unit
+        params:
+          unit_type: fire
+          zone_id: $incident.zone_id
+          incident_id: $incident.incident_id
+          mode: respond
+
+  - id: FIR-004
+    name: accident.fire.asked
+    scope: condition
+    description: A caller on an accident asks for a fire unit (a trapped driver, a leak). Send the nearest fire unit to the zone.
+    when:
+      incident.type: accident
+      calls.fire: true
+    do:
+      - action: dispatch_unit
+        params:
+          unit_type: fire
+          zone_id: $incident.zone_id
+          incident_id: $incident.incident_id
+          mode: respond

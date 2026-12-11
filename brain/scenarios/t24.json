@@ -1,0 +1,207 @@
+{
+ "id": "t24",
+ "name": "Three crimes at once",
+ "layers": [
+  "Twin",
+  "Guardian",
+  "City Brain"
+ ],
+ "description": "Three robberies in three zones within one second. In each, a person who was at the scene runs away. The agent team can take two incidents at once, and the city has four police units.",
+ "expected_brain": "Opens three crime incidents. The first two ignite and go to the department team; the third waits for a slot. The first two suspects each get a pursuit unit, and the first incident's team takes a perimeter. The four units are then all out: the third incident's pursuit is held by the safety gate with the reason (no unit available), not guessed.",
+ "topology": "topology/small-city.json",
+ "guardian": {
+  "default": "trusted",
+  "overrides": {}
+ },
+ "events": [
+  {
+   "at_ms": 0,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-70001",
+    "activity": "loitering",
+    "speed_kmh": 0.8
+   }
+  },
+  {
+   "at_ms": 300,
+   "sensor_id": "cit-feed-03",
+   "type": "citizen_activity",
+   "zone_id": "zone-03",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-30001",
+    "activity": "loitering",
+    "speed_kmh": 0.8
+   }
+  },
+  {
+   "at_ms": 600,
+   "sensor_id": "cit-feed-05",
+   "type": "citizen_activity",
+   "zone_id": "zone-05",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-50001",
+    "activity": "loitering",
+    "speed_kmh": 0.8
+   }
+  },
+  {
+   "at_ms": 1000,
+   "sensor_id": "cam-07-02",
+   "type": "cctv_anomaly",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "anomaly_type": "robbery",
+    "confidence": 0.93
+   }
+  },
+  {
+   "at_ms": 1300,
+   "sensor_id": "cam-03-01",
+   "type": "cctv_anomaly",
+   "zone_id": "zone-03",
+   "department_code": "POLICE",
+   "value": {
+    "anomaly_type": "robbery",
+    "confidence": 0.93
+   }
+  },
+  {
+   "at_ms": 1500,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-70001",
+    "activity": "running",
+    "speed_kmh": 17.5,
+    "heading_zone_id": "zone-08"
+   }
+  },
+  {
+   "at_ms": 1600,
+   "sensor_id": "cam-05-03",
+   "type": "cctv_anomaly",
+   "zone_id": "zone-05",
+   "department_code": "POLICE",
+   "value": {
+    "anomaly_type": "robbery",
+    "confidence": 0.93
+   }
+  },
+  {
+   "at_ms": 1800,
+   "sensor_id": "cit-feed-03",
+   "type": "citizen_activity",
+   "zone_id": "zone-03",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-30001",
+    "activity": "running",
+    "speed_kmh": 17.5,
+    "heading_zone_id": "zone-06"
+   }
+  },
+  {
+   "at_ms": 2100,
+   "sensor_id": "cit-feed-05",
+   "type": "citizen_activity",
+   "zone_id": "zone-05",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-50001",
+    "activity": "running",
+    "speed_kmh": 17.5,
+    "heading_zone_id": "zone-04"
+   }
+  },
+  {
+   "at_ms": 2500,
+   "sensor_id": "cit-feed-07",
+   "type": "citizen_activity",
+   "zone_id": "zone-07",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-70001",
+    "activity": "running",
+    "speed_kmh": 18.5,
+    "heading_zone_id": "zone-08"
+   }
+  },
+  {
+   "at_ms": 2800,
+   "sensor_id": "cit-feed-03",
+   "type": "citizen_activity",
+   "zone_id": "zone-03",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-30001",
+    "activity": "running",
+    "speed_kmh": 18.5,
+    "heading_zone_id": "zone-06"
+   }
+  },
+  {
+   "at_ms": 3100,
+   "sensor_id": "cit-feed-05",
+   "type": "citizen_activity",
+   "zone_id": "zone-05",
+   "department_code": "POLICE",
+   "value": {
+    "citizen_id": "cit-50001",
+    "activity": "running",
+    "speed_kmh": 18.5,
+    "heading_zone_id": "zone-04"
+   }
+  }
+ ],
+ "expect": {
+  "dispatched": [
+   {
+    "unit_type": "police",
+    "mode": "pursuit",
+    "target_id": "cit-70001"
+   },
+   {
+    "unit_type": "police",
+    "mode": "pursuit",
+    "target_id": "cit-30001"
+   }
+  ],
+  "events_in_order": [
+   [
+    "brain.incident.opened",
+    "brain.suspect.assessed",
+    "brain.decision.made",
+    "brain.action.result"
+   ]
+  ],
+  "event_counts": {
+   "brain.incident.opened": 3
+  },
+  "scripted_team": {
+   "dispatched": [
+    {
+     "unit_type": "police",
+     "mode": "contain",
+     "zone_id": "zone-04"
+    },
+    {
+     "unit_type": "police",
+     "mode": "contain",
+     "zone_id": "zone-08"
+    }
+   ]
+  }
+ },
+ "claim": "Proves: when crimes come faster than the agent team and the police fleet can take them, the Brain rations attention, acts first on what it can, and says what it could not do.",
+ "how_to_verify": "Visible on the timeline screen; log logs/t24-*.jsonl; `uv run brain scenario t24`; `uv run brain ablate` (the burst row) shows what the workspace and the bids change.",
+ "short": "Burst"
+}

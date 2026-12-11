@@ -1,0 +1,127 @@
+# The Twin and the Brain on this machine, with the Guardian somewhere else: its Kafka and its Vault are the Guardian team's own.
+#
+#   docker compose up -d --build --wait      Brain http://127.0.0.1:8790 · Twin http://127.0.0.1:8870
+#   docker compose run --rm trigger rear_end one incident (rear_end, vehicle_fire, building_fire, red_light_tbone ...)
+#   docker compose logs -f brain twin
+#   docker compose down                      (add -v to forget the generated Twin keys)
+#
+# Setup, once: deploy/brain-vault/README.md. It needs, from the other teams and never committed:
+#   deploy/brain-vault/.env                     VAULT_ADDR (and VAULT_NAMESPACE for HCP Vault): the Guardian's Vault
+#   deploy/brain-vault/auth/                    role_id, secret_id of the Brain's AppRole (brain-app)
+#   deploy/brain-vault/twin/auth/               twin-app.role_id, twin-app.secret_id of the Twin's AppRole
+# The Brain's secrets (Kafka password and CA, the Guardian's verdict key, its own JWE key) are written by the first Vault agent into
+# deploy/brain-vault/secrets/, the Twin's by the second into deploy/brain-vault/twin/secrets/, and both are renewed within 30 s of a rotation.
+# The broker's addresses are in brain/config/partners.prod.yaml: the Brain reads the Guardian's signed verdicts there, and the Twin
+# publishes its readings and each emergency call to the same broker.
+#
+# Needs Linux and Docker 26 or newer: the Twin and the Brain use the host network, as the Twin's launcher runs them on the host. The first
+# build takes several GB and a network; later starts need neither. Without a verdict on a call the Brain's gate holds the dispatch and the Twin's
+# own dispatcher answers after 10 s; for a demo without the Guardian: `-f deploy/city/mock-guardian.yml`.
+# The Brain alone with stand-ins: brain/docker-compose.yml (brain/README.md).
+name: city
+
+x-vault-agent: &vault-agent
+  image: hashicorp/vault:1.17
+  restart: unless-stopped
+  user: "${CITY_UID:-1000}:${CITY_GID:-1000}" # the secrets it writes belong to you, so the Twin and the Brain below can read them
+  entrypoint: ["vault", "agent", "-config=/vault/config/agent.hcl"]
+  network_mode: host
+  env_file: ./deploy/brain-vault/.env
+  environment: { HOME: /tmp }
+
+services:
+  # ---------------------------------------------------------------- the Guardian's Vault: this machine's secrets
+  vault-dirs: # the folders the agents write to, made for your user: Docker would make them for root
+    image: hashicorp/vault:1.17
+    user: "0:0"
+    entrypoint: ["sh", "-c", "mkdir -p /v/secrets /v/twin/secrets /v/twin/run && chown ${CITY_UID:-1000}:${CITY_GID:-1000} /v/secrets /v/twin/secrets /v/twin/run"]
+    restart: "no"
+    volumes:
+      - ./deploy/brain-vault:/v
+  brain-vault-agent: # logs in as brain-app (deploy/brain-vault/agent.hcl)
+    <<: *vault-agent
+    depends_on: { vault-dirs: { condition: service_completed_successfully } }
+    volumes:
+      - ./deploy/brain-vault/agent.hcl:/vault/config/agent.hcl:ro
+      - ./deploy/brain-vault/auth:/vault/auth:ro
+      - ./deploy/brain-vault/secrets:/vault/secrets
+    healthcheck:
+      test: ["CMD-SHELL", "[ -s /vault/secrets/broker/kafka/brain.password ] && [ -s /vault/secrets/signing/guardian/public.pem ]"]
+      interval: 5s
+      retries: 24
+  twin-vault-agent: # logs in as twin-app (twin/deploy/vault/agent.hcl, the Twin team's own file)
+    <<: *vault-agent
+    depends_on: { vault-dirs: { condition: service_completed_successfully } }
+    volumes:
+      - ./twin/deploy/vault/agent.hcl:/vault/config/agent.hcl:ro
+      - ./deploy/brain-vault/twin/auth:/vault/auth:ro
+      - ./deploy/brain-vault/twin/secrets:/vault/secrets
+      - ./deploy/brain-vault/twin/run:/vault/run
+    healthcheck:
+      test: ["CMD-SHELL", "[ -s /vault/secrets/broker/kafka/twin.json ] && [ -s /vault/secrets/comm/guardian/twin/public.json ]"]
+      interval: 5s
+      retries: 24
+
+  # ---------------------------------------------------------------- Digital Twin
+  twin:
+    build: { context: ., dockerfile: deploy/city/Dockerfile.twin, args: { CITY_EXTRA_UNITS: "${CITY_EXTRA_UNITS:-1}", CITY_SENSOR_NOISE: "${CITY_SENSOR_NOISE:-1}" } }
+    image: city/twin:latest
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    env_file: ./deploy/brain-vault/.env
+    depends_on:
+      brain-vault-agent: { condition: service_healthy }
+      twin-vault-agent: { condition: service_healthy }
+    volumes:
+      - ./logs:/city/logs
+      - keys:/city/twin/keys
+      - ./brain/config/partners.prod.yaml:/city/partners.prod.yaml:ro # the broker's addresses, as the Brain reads them
+      - ./deploy/brain-vault/secrets:/vault/brain:ro # the Guardian's verdict key, which the Twin checks too
+      - ./deploy/brain-vault/twin/auth:/vault/twin/auth:ro
+      - ./deploy/brain-vault/twin/secrets:/vault/twin/secrets
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; [socket.create_connection(('127.0.0.1', p), 2).close() for p in (8740, 8870)]"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+
+  trigger: # docker compose run --rm trigger <kind>
+    image: city/twin:latest
+    profiles: [tools]
+    network_mode: host
+    entrypoint: ["python", "/city/trigger.py"]
+    command: ["rear_end"]
+    volumes:
+      - keys:/city/twin/keys:ro
+
+  # ---------------------------------------------------------------- City Brain
+  brain:
+    build: { context: ./brain, args: { EXTRAS: "--extra kafka" } }
+    image: city/brain:latest
+    network_mode: host
+    restart: unless-stopped
+    user: "${CITY_UID:-1000}:${CITY_GID:-1000}" # the user the Vault agent writes the Brain's secrets for
+    entrypoint: ["python", "/city/run.py", "brain"]
+    command: []
+    environment: { PYTHONDONTWRITEBYTECODE: "1", KAFKA_BRAIN_USERNAME: brain, CITY_GUARDIAN: "${CITY_GUARDIAN:-}" }
+    depends_on:
+      brain-vault-agent: { condition: service_healthy }
+      twin: { condition: service_healthy } # as the Twin's launcher does: the Brain starts after the gateway, which makes the mutual-TLS keys
+    volumes:
+      - ./deploy/city/run.py:/city/run.py:ro
+      - ./deploy/brain-vault/secrets:/deploy/brain-vault/secrets:ro # where brain/config/partners.prod.yaml looks, from /app
+      - keys:/city/twin/keys:ro
+      - ./brain/state:/app/state
+      - ./brain/logs:/app/logs
+    healthcheck:
+      # started and its reading task running (/livez), and connected: its listener for the Twin's calls is open
+      test: ["CMD", "python", "-c", "import socket, urllib.request; urllib.request.urlopen('http://127.0.0.1:8790/livez', timeout=3); socket.create_connection(('127.0.0.1', 8741), 2).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+volumes:
+  keys:

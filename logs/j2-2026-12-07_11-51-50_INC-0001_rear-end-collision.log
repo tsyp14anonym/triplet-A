@@ -1,0 +1,57 @@
+City Ground Zero · Digital Twin run log
+Run:     INC-0001 (Rear-end collision)
+Started: 2026-12-07 11:51:50 (local time, UTC+01:00)
+Layers:  Twin 'city-twin' at https://127.0.0.1:8740/mcp · Brain 'city-brain' at https://127.0.0.1:8741/mcp (stand-in) · Guardian 'guardian' at https://127.0.0.1:8742/mcp (stand-in)
+Links:   MCP /mcp (Streamable HTTP) over mutually authenticated TLS 1.3+ for the Brain, configured in twin.conf
+Each line: time · who → whom · what happened. Indented '↳' lines carry the details and payload;
+show the lines alone with: python3 twin/src/tools/mcp/runlog.py <this file>
+----------------------------------------------------------------------------------------------------------------------
+11:51:50.953  TWIN                Opened the run log for INC-0001 (rear-end collision): 2026-12-07_11-51-50_INC-0001_rear-end-collision.log
+11:51:50.953  TWIN                INC-0001: Rear-end collision reported
+              ↳ {"sim_time_s":137.4,"phase":"arming","location":{}}
+11:51:54.098  TWIN                INC-0001: civ_061 brakes suddenly; following driver in civ_075 is distracted
+              ↳ {"sim_time_s":140.6,"phase":"approach","location":{"edge":"101011900#28","pos":26.2}}
+11:51:57.203  TWIN                INC-0001: Impact at 23 km/h (moderate)
+              ↳ {"sim_time_s":143.7,"phase":"sliding","location":{"edge":"101011900#28","pos":26.2,"x":54.5,"z":-152.0}}
+11:51:57.806  TWIN                INC-0001: Response plan: traffic_control, medical, recovery, recovery
+              ↳ {"sim_time_s":144.2,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:51:57.808  TWIN → BRAIN        Reported INC-0001: rear-end collision at G.1, moderate: callers need police (traffic control), ambulance (medical), tow (recovery), tow (recovery)
+              ↳ {"tool":"report_incident","arguments":{"incident":{"id":"INC-0001","kind":"rear_end","title":"Rear-end collision","category":"collision","severity":"moderate","phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0},"point":{"x":54.496,"z":-152.004},"participants":["civ_075","civ_061"],"injuries":["civ_075","civ_061"],"callers":0,"units":[],"label":"","block":"G.1"},"requests":[{"aid_allowed":false,"ask":1,"id":"INC-0001-R1","kind":"police","location":{"x":54.496,"z":-152.004},"role":"traffic_control","waiting_s":0.1},{"aid_allowed":false,"ask":1,"id":"INC-0001-R2","kind":"ambulance","location":{"x":54.496,"z":-152.004},"role":"medical","waiting_s":0.1},{"aid_allowed":false,"ask":1,"id":"INC-0001-R3","kind":"tow","location":{"x":54.496,"z":-152.004},"role":"recovery","waiting_s":0.1},{"aid_allowed":false,"ask":1,"id":"INC-0001-R4","kind":"tow","location":{"x":54.496,"z":-152.004},"role":"recovery","waiting_s":0.1}]},"_meta":{"correlationId":"INC-0001"}}
+11:51:57.813  BRAIN → TWIN        Acknowledged INC-0001: 4 of 4 call(s) passed to the Brain
+              ↳ {"accepted":true,"case":"CASE-INC-0001","note":"4 of 4 call(s) passed to the Brain"}
+11:51:57.925  BRAIN → TWIN        Dispatch decision for INC-0001: POL-3 for INC-0001-R1
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0001","decisions":[{"request":"INC-0001-R1","ask":1,"action":"unit","unit":"POL-3","reason":"Accident reported in G (call-INC-0001-R1#1796640684657, call-INC-0001-R2#1796640684657). Rule POL-006."}]},"_meta":{}}
+11:51:57.992  TWIN → BRAIN        Dispatch accepted: INC-0001-R1: POL-3
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:51:57.992Z","incident":"INC-0001","applied":"INC-0001-R1: POL-3"}
+11:51:58.079  BRAIN → TWIN        Dispatch decision for INC-0001: AMB-1 for INC-0001-R2
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0001","decisions":[{"request":"INC-0001-R2","ask":1,"action":"unit","unit":"AMB-1","reason":"Accident reported in G (call-INC-0001-R1#1796640684657, call-INC-0001-R2#1796640684657). Rule FIR-002."}]},"_meta":{}}
+11:51:58.155  TWIN → BRAIN        Dispatch accepted: INC-0001-R2: AMB-1
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:51:58.155Z","incident":"INC-0001","applied":"INC-0001-R2: AMB-1"}
+11:51:58.277  BRAIN → TWIN        Dispatch decision for INC-0001: TOW-1 for INC-0001-R3, TOW-2 for INC-0001-R4
+              ↳ {"tool":"dispatch_units","arguments":{"incident":"INC-0001","decisions":[{"request":"INC-0001-R3","ask":1,"action":"unit","unit":"TOW-1","reason":"Accident reported in G (call-INC-0001-R1#1796640684657, call-INC-0001-R2#1796640684657, call-INC-0001-R3#1796640684657). Rule REC-001."},{"request":"INC-0001-R4","ask":1,"action":"unit","unit":"TOW-2","reason":"Accident reported in G (call-INC-0001-R1#1796640684657, call-INC-0001-R2#1796640684657, call-INC-0001-R3#1796640684657). Rule REC-001."}]},"_meta":{}}
+11:51:58.347  TWIN → BRAIN        Dispatch accepted: INC-0001-R3: TOW-1; INC-0001-R4: TOW-2
+              ↳ {"source":"city_ground_zero","tool":"dispatch_units","timestamp":"2026-12-07T10:51:58.347Z","incident":"INC-0001","applied":"INC-0001-R3: TOW-1; INC-0001-R4: TOW-2"}
+11:52:38.038  TWIN                INC-0001: The driver of civ_075 called Police Headquarters
+              ↳ {"sim_time_s":184.5,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:52:38.135  TWIN                INC-0001: The driver of civ_061 called Hospital A EMS
+              ↳ {"sim_time_s":184.7,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:53:03.305  TWIN                INC-0001: The driver of civ_061 hung up on Hospital A EMS
+              ↳ {"sim_time_s":209.8,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:53:03.305  TWIN                INC-0001: AMB-1 dispatched (medical)
+              ↳ {"sim_time_s":209.8,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:53:03.305  TWIN                INC-0001: The driver of civ_061 called Recovery & Tow Yard
+              ↳ {"sim_time_s":209.8,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:53:05.718  TWIN                INC-0001: The driver of civ_075 hung up on Police Headquarters
+              ↳ {"sim_time_s":212.2,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:53:05.718  TWIN                INC-0001: POL-3 dispatched (traffic_control)
+              ↳ {"sim_time_s":212.2,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:53:05.718  TWIN                INC-0001: The driver of civ_075 called Recovery & Tow Yard
+              ↳ {"sim_time_s":212.2,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:53:26.135  TWIN                INC-0001: The driver of civ_061 hung up on Recovery & Tow Yard
+              ↳ {"sim_time_s":232.6,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:53:26.135  TWIN                INC-0001: TOW-2 dispatched (recovery)
+              ↳ {"sim_time_s":232.6,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:53:28.259  TWIN                INC-0001: The driver of civ_075 hung up on Recovery & Tow Yard
+              ↳ {"sim_time_s":234.8,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}
+11:53:28.259  TWIN                INC-0001: TOW-1 dispatched (recovery)
+              ↳ {"sim_time_s":234.8,"phase":"responding","location":{"edge":"101011900#28","pos":35.5,"x":54.5,"z":-152.0}}

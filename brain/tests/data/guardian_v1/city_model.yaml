@@ -1,0 +1,5 @@
+# The three files the bridge (mocks/guardian_twin) reads from the earlier, contract 1.0 Guardian's config, cut down to what the tests need.
+zones:
+  zone-03: {type: hospital district, road_access: false}
+  zone-07: {type: port, road_access: true}
+  zone-08: {type: industrial area, road_access: false}

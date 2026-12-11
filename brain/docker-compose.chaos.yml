@@ -1,0 +1,37 @@
+# Chaos experiments (plan step S4.2), an override of docker-compose.yml:   make chaos   (scripts/chaos.py runs it)
+#   docker compose -f docker-compose.yml -f docker-compose.chaos.yml --profile core up -d --wait
+# The Brain runs live (`serve --live`) and reaches the mock Twin, the mock Guardian, Neo4j and Qdrant only through Toxiproxy
+# (deploy/compose/partners.chaos.yaml, deploy/toxiproxy/proxies.json), so latency or an outage is one call to Toxiproxy's API on 127.0.0.1:8474.
+# `docker compose pause guardian` and `kill -s SIGKILL brain` need nothing here. `stress` (Pumba) starts only when the runner asks (--stress).
+services:
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    profiles: ["core", "full"]
+    command: ["-host=0.0.0.0", "-config=/config/proxies.json"]
+    ports:
+      - "127.0.0.1:${TOXIPROXY_PORT:-8474}:8474"   # the API the runner injects faults through; the proxies themselves stay inside the network
+    volumes:
+      - ./deploy/toxiproxy/proxies.json:/config/proxies.json:ro
+    healthcheck:
+      test: ["CMD", "/toxiproxy-cli", "list"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    depends_on:
+      twin: {condition: service_healthy}
+      guardian: {condition: service_healthy}
+      neo4j: {condition: service_healthy}
+      qdrant: {condition: service_healthy}
+
+  brain:
+    command: serve --live --host 0.0.0.0 --port 8002 --config deploy/compose/partners.chaos.yaml
+    depends_on:
+      toxiproxy: {condition: service_healthy}
+
+  # Pumba-style CPU stress inside the Brain's own container (its cgroup), for 20 s. It needs the Docker socket, so it is opt-in.
+  stress:
+    image: gaiaadm/pumba:0.10.1
+    profiles: ["stress"]
+    command: ["--log-level", "info", "stress", "--duration", "20s", "--stressors", "--cpu 2 --timeout 20s", "re2:^city-brain-brain-"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro

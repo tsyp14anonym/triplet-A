@@ -1,0 +1,125 @@
+{
+ "id": "t25",
+ "name": "Air getting worse",
+ "claim": "Proves: the Brain watches the city's air as well as its emergencies, and warns before the smog line instead of after it.",
+ "layers": [
+  "Twin",
+  "Guardian",
+  "City Brain"
+ ],
+ "description": "One air sensor in Old Town reads 60, 70, 80, 90 on four checks a minute apart, and a traffic camera in another sector sees a heavy but moving road. No reading crosses the smog line.",
+ "expected_brain": "Reports each minute (brain.green.report), notices the air is rising and will cross the smog line in about six minutes, and sends one public advisory through the safety gate with the minutes left. It opens no smog incident (nothing is over the line yet) and sends no second advisory for the same rise.",
+ "how_to_verify": "Visible on the Green watch panel and the timeline screen; log logs/t25-*.jsonl; `uv run brain scenario t25 --speed 0` (the readings are minutes apart, so at speed 1 it plays for three minutes).",
+ "topology": "topology/small-city.json",
+ "guardian": {
+  "default": "trusted",
+  "overrides": {}
+ },
+ "events": [
+  {
+   "at_ms": 0,
+   "sensor_id": "aq-02-01",
+   "type": "air_quality",
+   "zone_id": "zone-02",
+   "value": {
+    "aqi": 60
+   }
+  },
+  {
+   "at_ms": 500,
+   "sensor_id": "tcam-05-01",
+   "type": "traffic_camera",
+   "zone_id": "zone-05",
+   "value": {
+    "congestion_score": 0.5,
+    "vehicle_count": 25,
+    "avg_speed_kmh": 22.0
+   }
+  },
+  {
+   "at_ms": 59500,
+   "sensor_id": "aq-02-01",
+   "type": "air_quality",
+   "zone_id": "zone-02",
+   "value": {
+    "aqi": 70
+   }
+  },
+  {
+   "at_ms": 60500,
+   "sensor_id": "tcam-05-01",
+   "type": "traffic_camera",
+   "zone_id": "zone-05",
+   "value": {
+    "congestion_score": 0.5,
+    "vehicle_count": 25,
+    "avg_speed_kmh": 22.0
+   }
+  },
+  {
+   "at_ms": 119500,
+   "sensor_id": "aq-02-01",
+   "type": "air_quality",
+   "zone_id": "zone-02",
+   "value": {
+    "aqi": 80
+   }
+  },
+  {
+   "at_ms": 120500,
+   "sensor_id": "tcam-05-01",
+   "type": "traffic_camera",
+   "zone_id": "zone-05",
+   "value": {
+    "congestion_score": 0.5,
+    "vehicle_count": 25,
+    "avg_speed_kmh": 22.0
+   }
+  },
+  {
+   "at_ms": 179500,
+   "sensor_id": "aq-02-01",
+   "type": "air_quality",
+   "zone_id": "zone-02",
+   "value": {
+    "aqi": 90
+   }
+  },
+  {
+   "at_ms": 180500,
+   "sensor_id": "tcam-05-01",
+   "type": "traffic_camera",
+   "zone_id": "zone-05",
+   "value": {
+    "congestion_score": 0.5,
+    "vehicle_count": 25,
+    "avg_speed_kmh": 22.0
+   }
+  }
+ ],
+ "expect": {
+  "events_in_order": [
+   [
+    "brain.green.report",
+    "brain.green.warned",
+    "brain.decision.made",
+    "brain.action.result"
+   ]
+  ],
+  "event_counts": {
+   "brain.green.warned": 1,
+   "brain.decision.made": 1
+  },
+  "forbidden_events": [
+   "brain.incident.opened",
+   "brain.action.blocked",
+   "brain.reading.rejected"
+  ],
+  "actuated": [
+   {
+    "action": "broadcast_alert"
+   }
+  ]
+ },
+ "short": "Green watch"
+}

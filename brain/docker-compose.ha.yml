@@ -1,0 +1,112 @@
+# Two Brains behind Traefik (plan steps S3.1 to S3.3):   docker compose -f docker-compose.ha.yml up -d --wait
+# Traefik (deploy/traefik/ha.yml) routes the API on 127.0.0.1:${BRAIN_PORT:-8080} to whichever Brain answers /leader 200, and passes the Twin's
+# mutual-TLS pushes on 127.0.0.1:${BRAIN_PUSH_PORT:-8741} through to the Brain that listens. What the Twin must point at: the comment in ha.yml.
+#
+# Both Brains keep their state in one Postgres (S3.1) and elect a leader there (S3.2, brain/leader.py): the one holding the advisory lock acts;
+# the other is a hot standby that reads nothing, does not listen on the push port and answers /readyz 503 ("standby"). Pause or kill the
+# leader and, about brain.leader_lease_s (6 s) later, the standby takes the lock, restores the state and leads; a stale leader's writes are
+# refused by epoch. The password is only in PGPASSWORD, never in the DSN. The stores (Neo4j, Qdrant) are not started here: the Brain keeps the
+# city graph in memory without them.
+name: city-brain-ha
+
+x-brain: &brain
+  image: city-brain/brain:dev
+  pull_policy: never
+  restart: unless-stopped
+  stop_grace_period: 20s
+  env_file:
+    - path: .env
+      required: false
+  environment: &secrets
+    TWIN_HMAC_SECRET: ${TWIN_HMAC_SECRET:-dev-only-twin-secret}
+    BRAIN_HMAC_SECRET: ${BRAIN_HMAC_SECRET:-dev-only-brain-secret}
+    BRAIN_APPROVAL_SECRET: ${BRAIN_APPROVAL_SECRET:-dev-only-approval-secret}
+
+x-instance: &instance
+  <<: *brain
+  command: serve --live --host 0.0.0.0 --port 8002 --config ${BRAIN_CONFIG:-deploy/compose/partners.full.yaml}
+  environment:
+    <<: *secrets
+    BRAIN_STATE_FILE: postgresql://brain@postgres:5432/brain   # overrides brain.state_file; no password here
+    PGPASSWORD: ${BRAIN_STATE_PASSWORD:-dev-only-state-password}
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8002/livez',timeout=2)"]
+    interval: 5s
+    timeout: 3s
+    retries: 12
+  depends_on:
+    postgres: {condition: service_healthy}
+    twin: {condition: service_healthy}
+    guardian: {condition: service_healthy}
+
+services:
+  traefik:
+    image: traefik:v3.6   # TCP health checks (the push route) need a recent v3
+    restart: unless-stopped
+    command:
+      - --providers.file.filename=/etc/traefik/ha.yml
+      - --entrypoints.web.address=:80
+      - --entrypoints.push.address=:8741
+      - --accesslog=true
+      - --accesslog.format=json
+      - --log.format=json
+      - --global.checknewversion=false
+      - --global.sendanonymoususage=false
+    ports:
+      - "127.0.0.1:${BRAIN_PORT:-8080}:80"
+      - "127.0.0.1:${BRAIN_PUSH_PORT:-8741}:8741"
+    volumes:
+      - ./deploy/traefik/ha.yml:/etc/traefik/ha.yml:ro
+
+  brain-a:
+    <<: *instance
+    volumes:
+      - brain-a-state:/app/state
+      - brain-logs:/app/logs
+
+  brain-b:   # the hot standby: alive, not ready, until it wins the lock
+    <<: *instance
+    volumes:
+      - brain-b-state:/app/state
+      - brain-logs:/app/logs
+
+  postgres:   # the shared state and the leader lock; reached only by the two Brains, on the stack's network
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: brain
+      POSTGRES_DB: brain
+      POSTGRES_PASSWORD: ${BRAIN_STATE_PASSWORD:-dev-only-state-password}
+    volumes:
+      - brain-pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "brain", "-d", "brain"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  twin:
+    <<: *brain
+    entrypoint: ["python", "-m", "mocks.twin"]
+    command: ["--host", "0.0.0.0", "--port", "8765"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;socket.create_connection(('127.0.0.1',8765),2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  guardian:
+    <<: *brain
+    entrypoint: ["python", "-m", "mocks.guardian"]
+    command: ["--host", "0.0.0.0", "--port", "8766"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8766/health',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  brain-a-state:   # episodes and learned rules; the working state is in Postgres
+  brain-b-state:
+  brain-logs:
+  brain-pg:

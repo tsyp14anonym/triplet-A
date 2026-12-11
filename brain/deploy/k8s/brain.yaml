@@ -1,0 +1,61 @@
+# The Brain on Kubernetes (plan step S3.4, optional; the hosting ADR scopes the demo to one laptop):   kubectl apply -f deploy/k8s/
+# Point both replicas at one Postgres first (S3.1, S3.2): put BRAIN_STATE_FILE (a postgresql:// DSN without the password) and PGPASSWORD in the
+# city-brain Secret. Then they elect a leader; the standby answers /leader and /readyz 503 and does not listen, so the Service sends the API and the Twin's
+# pushes only to the leader. Without them each replica keeps its own SQLite state and both act on every reading: do not apply it that way.
+# No HorizontalPodAutoscaler, on purpose: the decision core is one leader and a standby, and the plan forbids autoscaling it. Only a stateless
+# intake tier on the Kafka consumer group (S1.7) may scale.
+# Secrets come from a Secret named city-brain (TWIN_HMAC_SECRET, BRAIN_HMAC_SECRET, BRAIN_APPROVAL_SECRET, ...); partner addresses from TWIN_URL and GUARDIAN_URL.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: city-brain
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: city-brain}
+  template:
+    metadata:
+      labels: {app: city-brain}
+    spec:
+      terminationGracePeriodSeconds: 20   # as stop_grace_period in Compose: 5 s for open requests, 10 s to save the reading in hand
+      containers:
+        - name: brain
+          image: city-brain/brain:dev
+          args: ["serve", "--live", "--host", "0.0.0.0", "--port", "8002", "--config", "deploy/compose/partners.full.yaml"]
+          envFrom:
+            - secretRef: {name: city-brain, optional: true}
+          ports:
+            - {name: http, containerPort: 8002}
+            - {name: push, containerPort: 8741}   # the Twin's mutual-TLS pushes (twin.city.listen_port); TLS ends in the Brain
+          livenessProbe:    # the process and its reading task, no partner asked: a Guardian outage must not restart the Brain
+            httpGet: {path: /livez, port: http}
+            periodSeconds: 5
+            failureThreshold: 6
+          readinessProbe:   # restored, the Guardian answers, a trusted verdict recently; the S3.2 standby is never ready
+            httpGet: {path: /leader, port: http}
+            periodSeconds: 2
+            failureThreshold: 2
+          volumeMounts:
+            - {name: state, mountPath: /app/state}
+      volumes:
+        - name: state
+          emptyDir: {}   # shortcut: per-pod SQLite, lost with the pod; the shared Postgres store (S3.1) replaces it
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: city-brain
+spec:
+  selector: {app: city-brain}
+  ports:
+    - {name: http, port: 8002, targetPort: http}
+    - {name: push, port: 8741, targetPort: push}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: city-brain
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: city-brain}

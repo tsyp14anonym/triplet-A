@@ -1,0 +1,17 @@
+# The Brain's Vault Agent (README.md beside this file). Its own file, so it runs whether or not the city's compose does.
+name: brain-vault
+services:
+  brain-vault-agent:
+    image: hashicorp/vault:1.17
+    restart: unless-stopped
+    user: "${BRAIN_UID:-1000}:${BRAIN_GID:-1000}" # the secrets it writes belong to you, so a Brain on this machine can read them
+    entrypoint: ["vault", "agent", "-config=/vault/config/agent.hcl"]
+    network_mode: host
+    environment:
+      VAULT_ADDR: ${VAULT_ADDR:?set VAULT_ADDR to the address of the Guardian's Vault}
+      VAULT_NAMESPACE: # passed through only when you set it (HCP Vault)
+      HOME: /tmp
+    volumes:
+      - ./agent.hcl:/vault/config/agent.hcl:ro
+      - ${BRAIN_VAULT_AUTH:-./auth}:/vault/auth:ro
+      - ${BRAIN_VAULT_SECRETS:-./secrets}:/vault/secrets

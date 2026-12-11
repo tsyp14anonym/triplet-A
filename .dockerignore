@@ -1,0 +1,24 @@
+# The city's images are built from the repository root: only source goes in, never keys, secrets, environments or caches.
+.git
+**/.git
+**/.venv
+**/.runtime
+**/__pycache__
+**/.godot
+**/.env
+**/.env.*
+**/node_modules
+guardian/secrets
+guardian/vault/secrets
+twin/keys
+logs
+reports
+research_notes
+brain/logs
+brain/state
+brain/docs
+brain/tests
+deploy/brain-vault/auth
+deploy/brain-vault/secrets
+deploy/brain-vault/twin-tls/
+deploy/brain-vault/twin/

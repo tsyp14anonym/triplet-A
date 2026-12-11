@@ -1,0 +1,63 @@
+{
+  "id": "t21",
+  "name": "A rush-hour jam",
+  "claim": "Proves: the Brain eases a jam with a traffic signal and sends nobody.",
+  "layers": [
+    "Twin",
+    "Guardian",
+    "City Brain"
+  ],
+  "description": "A traffic camera sees speeds fall to 6 km/h, then the road clear.",
+  "expected_brain": "Opens a jam incident, sets the signal to green, sends no unit, and closes the incident when the traffic clears.",
+  "how_to_verify": "Visible on the timeline screen; log logs/t21-*.jsonl; `uv run brain scenario t21`.",
+  "topology": "topology/small-city.json",
+  "guardian": {
+    "default": "trusted",
+    "overrides": {}
+  },
+  "events": [
+    {
+      "at_ms": 0,
+      "sensor_id": "tcam-05-01",
+      "type": "traffic_camera",
+      "zone_id": "zone-05",
+      "value": {
+        "congestion_score": 0.9,
+        "vehicle_count": 80,
+        "avg_speed_kmh": 6.0,
+        "smoke_detected": false
+      }
+    },
+    {
+      "at_ms": 2000,
+      "sensor_id": "tcam-05-01",
+      "type": "traffic_camera",
+      "zone_id": "zone-05",
+      "value": {
+        "congestion_score": 0.25,
+        "vehicle_count": 18,
+        "avg_speed_kmh": 40.0,
+        "smoke_detected": false
+      }
+    }
+  ],
+  "expect": {
+    "dispatched": [],
+    "actuated": [
+      {
+        "action": "set_signal_phase",
+        "params": {
+          "phase": "green"
+        }
+      }
+    ],
+    "events_in_order": [
+      [
+        "brain.incident.opened",
+        "brain.action.requested",
+        "brain.incident.closed"
+      ]
+    ]
+  },
+  "short": "Rush hour"
+}

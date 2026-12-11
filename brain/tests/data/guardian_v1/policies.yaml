@@ -1,0 +1,5 @@
+actuators:
+  valve-port-12: {type: valve, zone_id: zone-07}
+  grid-port: {type: grid_switch, zone_id: zone-07}
+  sig-port-01: {type: traffic_signal, zone_id: zone-07}
+  dispatch-central: {type: dispatcher}
