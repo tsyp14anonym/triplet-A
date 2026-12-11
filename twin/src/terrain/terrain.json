@@ -1,0 +1,24 @@
+{
+  "source": "NASA SRTM 1 arc-second (tile N36E010) via the Mapzen/AWS terrain tiles; OpenStreetMap contributors (ODbL) for water and land use; Poly Haven CC0 textures",
+  "extent": 6144.0,
+  "samples": 2048,
+  "spacing": 3.0,
+  "reference_elevation": 2.29,
+  "water_level": -2.19,
+  "min_height": -6.29,
+  "max_height": 334.58,
+  "water_share": 0.4256,
+  "platform_half": [
+    887.57,
+    664.29
+  ],
+  "grounds": [
+    "scrub",
+    "earth",
+    "rock",
+    "sand",
+    "paving",
+    "park"
+  ],
+  "mountains": true
+}

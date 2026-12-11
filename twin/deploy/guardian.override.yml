@@ -1,0 +1,55 @@
+# Applied on top of the Guardian team's own Compose files (guardian/docker-compose.yml and what it includes), which stay as they are.
+# It changes only what must differ on a machine without the team's HashiCorp Vault, and points their services at this twin.
+# Variables come from the generated guardian.env (twin/src/tools/layers/layers.py).
+# The three Flink services also get a lazily-written copy of models/dataset.py (their file uses Python 3.12 syntax on a Python 3.11 image; see layers.py generate_patches).
+services:
+  # Not started here: it needs the team's Vault credentials. The stream job reads the device keys from the twin's MCP instead (KEY_SOURCE=mcp).
+  vault-agent:
+    profiles: ["vault"]
+
+  jobmanager:
+    depends_on: !reset {}
+    environment:
+      KEY_SOURCE: mcp
+      MCP_URL: ${TWIN_MCP_URL}
+      JWE_DECRYPT: "false"
+    volumes:
+      - ${LAYERS_DIR}/patches/dataset.py:/opt/flink/usrlib/guardian_layer/models/dataset.py:ro
+  taskmanager:
+    depends_on: !override
+      jobmanager:
+        condition: service_healthy
+    environment:
+      KEY_SOURCE: mcp
+      MCP_URL: ${TWIN_MCP_URL}
+      JWE_DECRYPT: "false"
+    volumes:
+      - ${LAYERS_DIR}/patches/dataset.py:/opt/flink/usrlib/guardian_layer/models/dataset.py:ro
+  job-submitter:
+    depends_on: !override
+      jobmanager:
+        condition: service_healthy
+      taskmanager:
+        condition: service_started
+    environment:
+      KEY_SOURCE: mcp
+      MCP_URL: ${TWIN_MCP_URL}
+      JWE_DECRYPT: "false"
+    volumes:
+      - ${LAYERS_DIR}/patches/dataset.py:/opt/flink/usrlib/guardian_layer/models/dataset.py:ro
+
+  # The service that publishes the twin's device list to the Guardian (devices-metadata). No log index runs here, so its Elasticsearch sink is off.
+  device-metadata-producer:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      MCP_URL: ${TWIN_MCP_URL}
+      GUARDIAN_ELASTICSEARCH_URL: ""
+
+  # The service that carries out the Guardian's containment decisions (isolate, quarantine, reinstate) on the twin: its settings file, with the twin's MCP address.
+  action-taker:
+    environment:
+      ACTION_TAKER_CONFIG: /twin/action_taker.yaml
+      GUARDIAN_ELASTICSEARCH_URL: ""
+    volumes:
+      - ${LAYERS_DIR}/action_taker.yaml:/twin/action_taker.yaml:ro

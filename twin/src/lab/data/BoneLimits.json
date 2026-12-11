@@ -1,0 +1,119 @@
+{
+ "_doc": "Joint limits in degrees, measured as rotation relative to rest pose in the parent frame. ball: swing (angle of bone-axis deviation) and twist (about bone axis). hinge: flex range relative to rest bend, wrong-direction bend counts as hyperextension, plus twist and off-axis swing.",
+ "Hips": {
+  "type": "root"
+ },
+ "Spine": {
+  "type": "ball",
+  "swing": 40,
+  "twist": 30
+ },
+ "Chest": {
+  "type": "ball",
+  "swing": 40,
+  "twist": 30
+ },
+ "UpperChest": {
+  "type": "ball",
+  "swing": 40,
+  "twist": 30
+ },
+ "Neck": {
+  "type": "ball",
+  "swing": 45,
+  "twist": 50
+ },
+ "Head": {
+  "type": "ball",
+  "swing": 45,
+  "twist": 60
+ },
+ "LeftShoulder": {
+  "type": "ball",
+  "swing": 30,
+  "twist": 20
+ },
+ "RightShoulder": {
+  "type": "ball",
+  "swing": 30,
+  "twist": 20
+ },
+ "LeftUpperArm": {
+  "type": "ball",
+  "swing": 170,
+  "twist": 100
+ },
+ "RightUpperArm": {
+  "type": "ball",
+  "swing": 170,
+  "twist": 100
+ },
+ "LeftLowerArm": {
+  "type": "hinge",
+  "flex_min": -26,
+  "flex_max": 150,
+  "twist": 90,
+  "offaxis": 30
+ },
+ "RightLowerArm": {
+  "type": "hinge",
+  "flex_min": -26,
+  "flex_max": 150,
+  "twist": 90,
+  "offaxis": 30
+ },
+ "LeftHand": {
+  "type": "ball",
+  "swing": 80,
+  "twist": 40
+ },
+ "RightHand": {
+  "type": "ball",
+  "swing": 80,
+  "twist": 40
+ },
+ "LeftUpperLeg": {
+  "type": "ball",
+  "swing": 125,
+  "twist": 50
+ },
+ "RightUpperLeg": {
+  "type": "ball",
+  "swing": 125,
+  "twist": 50
+ },
+ "LeftLowerLeg": {
+  "type": "hinge",
+  "flex_min": -8,
+  "flex_max": 150,
+  "twist": 35,
+  "offaxis": 20
+ },
+ "RightLowerLeg": {
+  "type": "hinge",
+  "flex_min": -8,
+  "flex_max": 150,
+  "twist": 35,
+  "offaxis": 20
+ },
+ "LeftFoot": {
+  "type": "ball",
+  "swing": 55,
+  "twist": 25
+ },
+ "RightFoot": {
+  "type": "ball",
+  "swing": 55,
+  "twist": 25
+ },
+ "LeftToes": {
+  "type": "ball",
+  "swing": 60,
+  "twist": 10
+ },
+ "RightToes": {
+  "type": "ball",
+  "swing": 60,
+  "twist": 10
+ }
+}

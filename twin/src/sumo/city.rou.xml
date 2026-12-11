@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes>
+    <vType id="car" vClass="passenger" carFollowModel="Krauss" accel="2.6" decel="4.5" emergencyDecel="8.5" sigma="0.16" tau="1.1" length="4.7" width="2.1" minGap="2.5" maxSpeed="15.5" speedFactor="normc(1.0,0.10)" lcStrategic="1.0" lcOpposite="0.0" jmTimegapMinor="0.5" impatience="0.7"/>
+    <vType id="taxi" vClass="taxi" color="1,0.72,0.05" accel="2.4" decel="4.5" emergencyDecel="8.5" sigma="0.12" tau="1.1" length="4.7" width="2.1" minGap="2.3" maxSpeed="14.5" lcOpposite="0.0" jmTimegapMinor="0.5" impatience="0.7"/>
+    <vType id="bus" vClass="bus" color="0.15,0.45,0.95" accel="1.4" decel="3.2" emergencyDecel="7.0" sigma="0.08" tau="1.2" length="9.0" width="2.8" minGap="3.0" maxSpeed="12.0" lcOpposite="0.0" jmTimegapMinor="0.5" impatience="0.7"/>
+    <vType id="police" vClass="emergency" accel="3.0" decel="5.0" emergencyDecel="9.0" sigma="0.06" tau="0.9" length="4.9" width="2.2" minGap="2.0" maxSpeed="19.0" lcStrategic="1.0" speedFactor="1.0" lcOpposite="0.0"/>
+    <vType id="police_response" vClass="emergency" accel="3.0" decel="5.0" emergencyDecel="9.0" sigma="0.06" tau="0.9" length="4.9" width="2.2" minGap="2.0" maxSpeed="19.0" lcStrategic="1.0" speedFactor="1.3" lcOpposite="0.0"/>
+    <vType id="ambulance" vClass="emergency" accel="2.4" decel="4.8" emergencyDecel="9.0" sigma="0.06" tau="0.9" length="6.0" width="2.6" minGap="2.0" maxSpeed="17.0" lcStrategic="1.0" speedFactor="1.0" lcOpposite="0.0"/>
+    <vType id="ambulance_response" vClass="emergency" accel="2.4" decel="4.8" emergencyDecel="9.0" sigma="0.06" tau="0.9" length="6.0" width="2.6" minGap="2.0" maxSpeed="17.0" lcStrategic="1.0" speedFactor="1.3" lcOpposite="0.0"/>
+    <vType id="fire" vClass="emergency" accel="1.9" decel="4.2" emergencyDecel="9.0" sigma="0.06" tau="0.9" length="7.6" width="2.8" minGap="2.0" maxSpeed="16.0" lcStrategic="1.0" speedFactor="1.0" lcOpposite="0.0"/>
+    <vType id="fire_response" vClass="emergency" accel="1.9" decel="4.2" emergencyDecel="9.0" sigma="0.06" tau="0.9" length="7.6" width="2.8" minGap="2.0" maxSpeed="16.0" lcStrategic="1.0" speedFactor="1.3" lcOpposite="0.0"/>
+    <vType id="tow" vClass="delivery" accel="1.8" decel="4.2" emergencyDecel="8.0" sigma="0.08" tau="1.0" length="7.4" width="2.7" minGap="2.0" maxSpeed="14.0" speedFactor="1.0" lcStrategic="1.0" lcOpposite="0.0"/>
+    <vType id="utility" vClass="delivery" accel="1.8" decel="4.2" emergencyDecel="8.0" sigma="0.08" tau="1.0" length="6.2" width="2.6" minGap="2.0" maxSpeed="14.0" speedFactor="1.0" lcStrategic="1.0" lcOpposite="0.0"/>
+    <vType id="garbage" vClass="delivery" accel="1.4" decel="4.2" emergencyDecel="8.0" sigma="0.08" tau="1.0" length="8.6" width="2.6" minGap="2.0" maxSpeed="12.0" speedFactor="1.0" lcStrategic="1.0" lcOpposite="0.0"/>
+    <vType id="tow_response" vClass="delivery" accel="2.6" decel="4.8" emergencyDecel="9.0" sigma="0.06" tau="0.9" length="7.4" width="2.7" minGap="2.0" maxSpeed="17.0" lcStrategic="1.0" speedFactor="1.3" lcOpposite="0.0"/>
+    <trip id="civ_000" type="taxi" depart="0.0" from="22650088#0" to="1573573803" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_001" type="taxi" depart="0.6" from="-253296189#3" to="22650152#10" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_002" type="car" depart="1.2" from="-22650124#6" to="-22650152#3" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_003" type="car" depart="1.8" from="163096051#0" to="26298859#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_004" type="taxi" depart="2.4" from="699618074#0" to="26300682" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_005" type="taxi" depart="3.0" from="-26300702" to="-101011760#7" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_006" type="car" depart="3.6" from="-26300702" to="-1573573806" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_007" type="taxi" depart="4.2" from="-253296189#3" to="26298949#10" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_008" type="car" depart="4.8" from="-26300702" to="131009459#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_009" type="car" depart="5.4" from="-137135359#3" to="163002277#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_010" type="car" depart="6.0" from="1573526998#0" to="26300283#2" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_011" type="car" depart="6.6" from="26298885#0" to="-101011900#27" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_012" type="car" depart="7.2" from="163002277#1" to="-1573573798#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_013" type="car" depart="7.8" from="1573527002" to="-26298839#4" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_014" type="car" depart="8.4" from="-1573573798#0" to="-22650124#4" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_015" type="car" depart="9.0" from="-26300289#2" to="137135356#2" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_016" type="taxi" depart="9.6" from="-101011900#19" to="22650144#2" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_017" type="bus" depart="10.2" from="101012225#0" to="26300289#0" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_018" type="taxi" depart="10.8" from="26298929#15" to="-22650124#2" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_019" type="taxi" depart="11.4" from="-699618074#6" to="101012047#2" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_020" type="taxi" depart="12.0" from="-1573573806" to="1573618578#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_021" type="taxi" depart="12.6" from="1573573805" to="-26298949#9" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_022" type="taxi" depart="13.2" from="-137135359#0" to="26300283#2" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_023" type="car" depart="13.8" from="101011900#20" to="-26300599#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_024" type="car" depart="14.4" from="26298839#6" to="1573526986" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_025" type="car" depart="15.0" from="131009455#4" to="-704534198#2" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_026" type="car" depart="15.6" from="22650144#1" to="-101011900#27" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_027" type="car" depart="16.2" from="1573527002" to="101011900#5" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_028" type="taxi" depart="16.8" from="182523922#0" to="22650152#6" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_029" type="car" depart="17.4" from="1573526991#1" to="22650144#2" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_030" type="car" depart="18.0" from="101012225#0" to="-26298839#4" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_031" type="bus" depart="18.6" from="-253296189#3" to="26300660#1" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_032" type="taxi" depart="19.2" from="-101011900#27" to="-101012225#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_033" type="bus" depart="19.8" from="1573527005#1" to="-26300702" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_034" type="car" depart="20.4" from="704534197" to="-699618074#5" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_035" type="taxi" depart="21.0" from="101012047#0" to="-1573573797#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_036" type="car" depart="21.6" from="-26300289#2" to="101012225#1" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_037" type="taxi" depart="22.2" from="26300599#0" to="101011900#9" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_038" type="taxi" depart="22.8" from="-101012047#3" to="-1573573796#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_039" type="car" depart="23.4" from="1573527002" to="163002277#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_040" type="bus" depart="24.0" from="-26298839#5" to="1573526994#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_041" type="car" depart="24.6" from="-704549322#1" to="26298949#10" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_042" type="car" depart="25.2" from="1573573805" to="1573526994#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_043" type="car" depart="25.8" from="-26300289#2" to="-26300702" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_044" type="car" depart="26.4" from="699618074#0" to="-101011896#3" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_045" type="car" depart="27.0" from="101011900#9" to="-1573527007" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_046" type="taxi" depart="27.6" from="26299018#1" to="26298859#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_047" type="car" depart="28.2" from="-704534197" to="26298689#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_048" type="car" depart="28.8" from="-26298885#4" to="26298839#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_049" type="taxi" depart="29.4" from="131009458" to="-137135356#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_050" type="car" depart="30.0" from="-137135356#6" to="26298949#10" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_051" type="car" depart="30.6" from="1573526986" to="-137135359#3" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_052" type="car" depart="31.2" from="-1573573806" to="-22650124#4" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_053" type="bus" depart="31.8" from="-26298949#16" to="1573526983#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_054" type="car" depart="32.4" from="22650152#4" to="1573527003" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_055" type="car" depart="33.0" from="-101011900#27" to="26300289#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_056" type="car" depart="33.6" from="26298949#10" to="1573526991#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_057" type="car" depart="34.2" from="101011900#20" to="26300599#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_058" type="car" depart="34.8" from="-26299009" to="26300708" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_059" type="car" depart="35.4" from="163096051#5" to="-101011760#7" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_060" type="car" depart="36.0" from="26298689#3" to="-26298885#4" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_061" type="car" depart="36.6" from="-1573573796#1" to="-26300599#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_062" type="bus" depart="37.2" from="704534198#0" to="-101011760#7" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_063" type="car" depart="37.8" from="1573526980#1" to="137135356#6" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_064" type="taxi" depart="38.4" from="101012225#0" to="-1573526995" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_065" type="car" depart="39.0" from="1573618579#0" to="-26298949#9" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_066" type="car" depart="39.6" from="137135356#3" to="-26298949#9" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_067" type="bus" depart="40.2" from="26298949#10" to="704549322#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_068" type="car" depart="40.8" from="-22650144#1" to="1573527003" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_069" type="taxi" depart="41.4" from="-26300289#2" to="22650088#0" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_070" type="taxi" depart="42.0" from="26299018#3" to="26298859#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_071" type="car" depart="42.6" from="-699618074#5" to="-26298949#16" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_072" type="taxi" depart="43.2" from="-22650152#3" to="26300599#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_073" type="car" depart="43.8" from="-1573527006" to="1573526983#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_074" type="taxi" depart="44.4" from="163002277#1" to="-26298885#4" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_075" type="car" depart="45.0" from="26300708" to="26299018#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_076" type="car" depart="45.6" from="1573573796#2" to="-101011900#30" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_077" type="car" depart="46.2" from="1573526997#1" to="-26298689#4" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_078" type="car" depart="46.8" from="-131009459#3" to="182523922#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_079" type="car" depart="47.4" from="1573527000#1" to="-26300599#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_080" type="taxi" depart="48.0" from="137135356#2" to="-26298949#9" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_081" type="car" depart="48.6" from="-253296189#3" to="-26298839#4" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_082" type="car" depart="49.2" from="-1573573798#0" to="-131009459#3" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_083" type="taxi" depart="49.8" from="-101011900#27" to="-22650124#4" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_084" type="car" depart="50.4" from="1573526997#1" to="26300729" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_085" type="taxi" depart="51.0" from="-22650124#6" to="22650144#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_086" type="car" depart="51.6" from="101012225#0" to="1573526996" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_087" type="car" depart="52.2" from="-101011900#27" to="-1573573796#1" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_088" type="car" depart="52.8" from="101012177#0" to="-101011900#30" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_089" type="bus" depart="53.4" from="-26298859#2" to="137135356#6" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_090" type="taxi" depart="54.0" from="1573573805" to="26300289#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_091" type="car" depart="54.6" from="26298689#1" to="26300289#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_092" type="car" depart="55.2" from="26299018#0" to="-22650152#5" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_093" type="taxi" depart="55.8" from="22650144#2" to="101011900#20" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_094" type="car" depart="56.4" from="1573527002" to="-101011900#19" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_095" type="taxi" depart="57.0" from="-26300289#2" to="-1573573798#0" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_096" type="car" depart="57.6" from="26298949#8" to="22650152#10" departLane="best" departSpeed="max" arrivalLane="current"/>
+    <trip id="civ_097" type="bus" depart="58.2" from="-101011760#7" to="22650088#0" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_098" type="taxi" depart="58.8" from="1573527003" to="-26298949#16" departLane="best" departSpeed="max" departPos="random" arrivalLane="current"/>
+    <trip id="civ_099" type="car" depart="59.4" from="26298949#8" to="22650152#0" departLane="best" departSpeed="max" arrivalLane="current"/>
+</routes>
